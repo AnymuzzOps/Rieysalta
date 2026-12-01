@@ -1,1 +1,25 @@
-# Rieysalta
+# Ríe y Salta Chile
+
+Sitio estático en español de Chile para explorar juegos de arriendo y preparar una cotización por WhatsApp. Se puede servir con `python -m http.server --directory dist 3000`. La publicación de Sites usa `.openai/hosting.json`.
+
+## Archivos
+
+- `dist/index.html` presenta la marca, los juegos, los packs y el formulario.
+- `dist/catalogo.html` contiene catálogo por ciudad, búsqueda, filtros y fichas.
+- `dist/assets/catalog.js` reúne fichas, galerías, ciudades y reseñas. Separa los inventarios de Pucón y Santiago.
+- `dist/assets/site.js` gestiona la navegación, la selección temporal y la construcción del mensaje. El usuario revisa y envía el mensaje en WhatsApp.
+- `dist/assets/site.css` define la paleta Playful Park, las escalas tipográficas y el comportamiento adaptable.
+- `dist/privacidad.html`, `dist/robots.txt` y `dist/sitemap.xml` documentan el tratamiento de los datos del formulario y preparan el sitio para indexación cuando se abra el acceso.
+
+## Fuentes y decisiones
+
+Se revisó MyR2 en el commit `516c14d` como referencia técnica para estructura semántica, menú, formularios, transiciones, imágenes, responsive y metadatos. El diseño y el código de este sitio se implementaron para Ríe y Salta.
+
+Las fichas de Pucón se basan en el Catálogo Pucón 2026 comprimido. El logo y las fotos de equipamiento se extrajeron del PDF y se convirtieron a WebP. Las fotos con publicidad incrustada o menores identificables se reservaron para después de recibir originales o autorización. Se documentan edades y dimensiones donde aparecen en el catálogo. Los packs publicados se presentan como opciones para consultar vigencia. La URL utilizada para metadatos corresponde al alojamiento privado de Sites.
+
+## Pendientes comerciales
+
+- Incorporar los productos y las condiciones de Santiago cuando se confirme el material.
+- Validar tarifas, vigencia de promociones, condiciones de traslado y pago, y requisitos de instalación faltantes. Las fichas muestran el precio cuando se completa el campo `confirmedPrice`.
+- Confirmar la vigencia del servicio de casa de cumpleaños antes de incorporarlo como oferta activa.
+- Incorporar fotos originales que faltan, videos con permiso y reseñas autorizadas. Las reseñas permanecen ocultas hasta contar con contenido.

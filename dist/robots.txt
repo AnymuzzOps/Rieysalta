@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rie-y-salta-chile.spunkydrive.chatgpt.site/sitemap.xml
