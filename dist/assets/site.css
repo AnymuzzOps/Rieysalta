@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito+Sans:wght@400;600;700;800;900&display=swap');
+@font-face{font-family:Fredoka;src:url("fredoka.woff2") format("woff2");font-style:normal;font-weight:300 700;font-display:swap}
+@font-face{font-family:"Nunito Sans";src:url("nunito-sans.woff2") format("woff2");font-style:normal;font-weight:200 1000;font-display:swap}
 
 :root {
   --paper:#f7fbf4; --soft:#ddf4d4; --grass:#7bcb86; --sky:#66c9e8;
@@ -20,7 +21,7 @@ section[id],footer[id],main[id]{scroll-margin-top:6rem}
 h1,h2,h3,p{margin:0}
 p+p{margin-top:1rem}
 h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.03;color:var(--deep)}
-h1{font-size:clamp(2.65rem,5.7vw,6.3rem);letter-spacing:-.038em}
+h1{font-size:clamp(2.65rem,4.7vw,5rem);letter-spacing:-.038em}
 h2{font-size:clamp(2rem,4.1vw,3.75rem);letter-spacing:-.028em}
 h3{font-size:clamp(1.25rem,2.2vw,1.65rem)}
 p{color:var(--muted)}
@@ -37,11 +38,8 @@ p{color:var(--muted)}
 .nav nav a{text-decoration:none;font-weight:800;font-size:.94rem}
 .nav nav a:hover,.nav nav a[aria-current]{text-decoration:underline}
 .brand{display:inline-flex;align-items:center;gap:.65rem;text-decoration:none;font:600 1.55rem/1 var(--display);color:var(--deep);white-space:nowrap}
-.brand em{color:#674495;font-style:normal}
-.brand small{display:block;font:900 .69rem/1.45 var(--body);letter-spacing:.23em}
-.rainbow{width:2.3rem;height:1.25rem;border-radius:2rem 2rem 0 0;background:radial-gradient(ellipse at 50% 100%,transparent 31%,#77cbe2 33% 47%,#76bb87 49% 62%,#ffcf58 64% 78%,#ef82ae 80% 95%,transparent 97%)}
-.menu{display:none}
 .btn,.plain{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:.65rem 1.15rem;border:1px solid transparent;border-radius:100px;text-decoration:none;font-weight:900;line-height:1.2;transition:background .18s,transform .18s}
+.nav .menu{display:none}
 .dark{background:var(--deep);color:var(--white)}
 .dark:hover{background:#245c50}
 .light,.plain{background:var(--white);border-color:var(--line);color:var(--deep)}
@@ -58,7 +56,6 @@ p{color:var(--muted)}
 .hero-photo{position:relative;margin:0 0 .75rem;isolation:isolate}
 .hero-photo::before{content:"";position:absolute;inset:8% -3% -6% 11%;border-radius:45% 35% 32% 38%;background:#caeac1;z-index:-1}
 .hero-photo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:clamp(1.75rem,5vw,4.5rem) clamp(1.75rem,5vw,4.5rem) 2rem 2rem;box-shadow:0 18px 42px #25483720;animation:rise .8s both}
-.hero-photo figcaption{position:absolute;bottom:1rem;left:1rem;background:#fff;color:var(--deep);border-radius:100px;padding:.5rem .8rem;font-size:.88rem;font-weight:900}
 .soft{background:#e9f6e3}
 .category-grid,.products,.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
 .category{display:flex;flex-direction:column;justify-content:space-between;gap:1.3rem;border-radius:var(--radius);padding:1.1rem;min-height:8.5rem;text-decoration:none;color:var(--deep);font:600 1.3rem/1.12 var(--display);transition:transform .2s}
@@ -121,7 +118,7 @@ dialog dd{margin:0 0 .55rem}
 @keyframes rise{from{opacity:.2;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media(hover:hover){.category:hover,.btn:hover{transform:translateY(-2px)}}
 @media(max-width:850px){
-  .menu{display:inline-flex;margin-left:auto}
+  .nav .menu{display:inline-flex;margin-left:auto}
   .nav nav{display:none;position:absolute;top:100%;right:0;left:0;background:var(--white);padding:.5rem 1rem 1rem;border-bottom:1px solid var(--line)}
   .nav nav.open{display:grid;gap:0}
   .nav nav a{padding:.7rem}
@@ -130,8 +127,6 @@ dialog dd{margin:0 0 .55rem}
 }
 @media(max-width:620px){
   .nav{min-height:4.4rem;gap:.5rem;flex-wrap:wrap;padding-block:.65rem}
-  .brand{font-size:1.3rem}
-  .rainbow{width:1.65rem;height:1rem}
   .nav .btn,.nav button{padding:.5rem .7rem;font-size:.86rem}
   .hero-grid,.split,.promo,.filters,.products,.gallery{grid-template-columns:1fr}
   .section-head{align-items:start;flex-direction:column;gap:.8rem}
@@ -139,7 +134,7 @@ dialog dd{margin:0 0 .55rem}
   .footer-grid{grid-template-columns:1fr 1fr}
   .footer-grid>div:first-child{grid-column:1/-1}
 }
-@media(max-width:360px){.form-row{grid-template-columns:1fr}.nav .topcta{display:none}.selection-bar{align-items:start;flex-direction:column}}
+@media(max-width:360px){.form-row{grid-template-columns:1fr}.selection-bar{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 .brand img{width:auto;height:4rem}
@@ -157,4 +152,4 @@ dialog dd{margin:0 0 .55rem}
 dialog [data-detail] img{max-height:min(45vh,23rem);width:100%;object-fit:contain;margin-top:1rem;border-radius:14px;background:#f1f7ef}
 dialog .actions{margin-top:.65rem}
 .arrived{animation:rise .48s both}
-@media(max-width:620px){.brand img{height:3.4rem}.nav .topcta{display:inline-flex}.gallery-button:first-child{grid-column:auto}.gallery-button:first-child img{aspect-ratio:4/3}}
+@media(max-width:620px){.brand img{height:3.4rem}.gallery-button:first-child{grid-column:auto}.gallery-button:first-child img{aspect-ratio:4/3}}

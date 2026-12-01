@@ -23,3 +23,7 @@ Las fichas de Pucón se basan en el Catálogo Pucón 2026 comprimido. El logo y 
 - Validar tarifas, vigencia de promociones, condiciones de traslado y pago, y requisitos de instalación faltantes. Las fichas muestran el precio cuando se completa el campo `confirmedPrice`.
 - Confirmar la vigencia del servicio de casa de cumpleaños antes de incorporarlo como oferta activa.
 - Incorporar fotos originales que faltan, videos con permiso y reseñas autorizadas. Las reseñas permanecen ocultas hasta contar con contenido.
+
+## Verificación
+
+Se verificaron enlaces internos, archivos de imágenes, sintaxis de JavaScript, sitemap y 36 fichas. Una prueba automatizada de Chromium cargó las tres páginas en anchos de 320, 375, 390, 430, 768, 1024, 1440 y 1920 px y comprobó que no hubiera desbordamiento horizontal. También verificó navegación por teclado, menú móvil, galería, preguntas frecuentes, filtros, fichas, selección separada por ciudad y validación del formulario. Se interceptó la apertura de WhatsApp para comprobar el número, la codificación y el contenido del mensaje sin enviar una consulta. La prueba automatizada usó los recursos locales, incluidas las fuentes Fredoka y Nunito Sans.
