@@ -45,3 +45,31 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+      - name: Verificar el sitio publicado
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          base_url="${PAGES_URL%/}"
+          for attempt in {1..12}; do
+            if curl -fsSL "$base_url/" -o /tmp/rieysalta-home.html &&
+              grep -q 'id="quote-form"' /tmp/rieysalta-home.html; then
+              break
+            fi
+            if [ "$attempt" -eq 12 ]; then
+              echo "::error::La URL pública todavía no muestra la portada del sitio."
+              exit 1
+            fi
+            sleep 5
+          done
+
+          curl -fsSL "$base_url/catalogo.html" -o /tmp/rieysalta-catalogo.html
+          grep -q 'data-catalog' /tmp/rieysalta-catalogo.html
+          grep -q 'href="catalogo.html"' /tmp/rieysalta-home.html
+          grep -q 'href="./"' /tmp/rieysalta-catalogo.html
+
+          for resource in privacidad.html sitemap.xml robots.txt \
+            assets/hero.webp assets/logo.webp assets/favicon.png assets/estrella.webp \
+            assets/site.css assets/site.js assets/catalog.js \
+            assets/fredoka.woff2 assets/nunito-sans.woff2; do
+            curl --retry 3 -fsSL "$base_url/$resource" -o /dev/null
+          done
