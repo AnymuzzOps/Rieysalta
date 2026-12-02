@@ -27,3 +27,11 @@ Las fichas de Pucón se basan en el Catálogo Pucón 2026 comprimido. El logo y 
 ## Verificación
 
 Se verificaron enlaces internos, archivos de imágenes, sintaxis de JavaScript, sitemap y 36 fichas. Una prueba automatizada de Chromium cargó las tres páginas en anchos de 320, 375, 390, 430, 768, 1024, 1440 y 1920 px y comprobó que no hubiera desbordamiento horizontal. También verificó navegación por teclado, menú móvil, galería, preguntas frecuentes, filtros, fichas, selección separada por ciudad y validación del formulario. Se interceptó la apertura de WhatsApp para comprobar el número, la codificación y el contenido del mensaje sin enviar una consulta. La prueba automatizada usó los recursos locales, incluidas las fuentes Fredoka y Nunito Sans.
+
+## GitHub Pages
+
+En **Settings → Pages → Build and deployment → Source**, selecciona **GitHub Actions**. El workflow **Publicar en GitHub Pages** se ejecuta con cada cambio en `main` y también se puede iniciar manualmente desde **Actions**.
+
+La configuración anterior publicaba la raíz de `main`. Como allí estaba el README y la portada estaba en `dist/index.html`, Pages generaba la portada a partir del README. El workflow sube el contenido de `dist/` como raíz del sitio y adapta los metadatos, el sitemap y el enlace de `robots.txt` a la URL configurada por Pages. El sitio estático se publica sin compilación.
+
+La dirección del proyecto es [anymuzzops.github.io/Rieysalta/](https://anymuzzops.github.io/Rieysalta/). Los enlaces y recursos usan rutas relativas para funcionar bajo `/Rieysalta/`.
