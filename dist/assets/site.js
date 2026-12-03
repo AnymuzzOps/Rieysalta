@@ -47,12 +47,6 @@ if (infoBar) {
   copy.setAttribute('aria-hidden', 'true');
   track.append(copy);
   infoBar.classList.add('can-scroll');
-  const pause = infoBar.querySelector('.info-toggle');
-  pause.hidden = false;
-  pause.addEventListener('click', () => {
-    const paused = infoBar.classList.toggle('is-paused');
-    pause.textContent = paused ? 'Reanudar' : 'Pausar';
-  });
 }
 
 function readSelection() {
@@ -388,19 +382,15 @@ if (heroVideo?.dataset.src) {
   const toggle = document.querySelector('.hero-play');
   const poster = heroVideo.previousElementSibling;
 
-  function loadHeroVideo() {
-    if (!heroVideo.hasAttribute('src')) heroVideo.src = heroVideo.dataset.src;
-  }
-
-  heroVideo.autoplay = false;
   heroVideo.muted = true;
+  heroVideo.loop = !motion.matches;
   toggle.hidden = false;
   toggle.addEventListener('click', () => {
     if (!heroVideo.paused) {
       heroVideo.pause();
       return;
     }
-    loadHeroVideo();
+    if (!heroVideo.hasAttribute('src')) heroVideo.src = heroVideo.dataset.src;
     heroVideo.play().catch(() => {});
   });
   heroVideo.addEventListener('playing', () => {
@@ -414,16 +404,10 @@ if (heroVideo?.dataset.src) {
     heroVideo.hidden = true;
     toggle.hidden = true;
   });
-  motion.addEventListener('change', event => { if (event.matches) heroVideo.pause(); });
-  if (!motion.matches) {
-    const start = () => {
-      if (motion.matches) return;
-      loadHeroVideo();
-      heroVideo.play().catch(() => {});
-    };
-    if (document.readyState === 'complete') start();
-    else window.addEventListener('load', start, { once:true });
-  }
+  motion.addEventListener('change', event => {
+    heroVideo.loop = !event.matches;
+    if (event.matches) heroVideo.pause();
+  });
 }
 
 const galleryGrid = document.querySelector('[data-gallery]');

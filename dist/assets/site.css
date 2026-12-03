@@ -359,11 +359,8 @@ dialog .quote-notice:empty{margin:0}
 .info-messages li::after{content:"";width:.35rem;height:.35rem;border-radius:50%;background:var(--pink)}
 .info-messages li:nth-child(2n)::after{background:var(--violet)}
 .info-messages li:nth-child(3n)::after{background:var(--grass)}
-.info-toggle{flex:none;align-self:stretch;min-width:5rem;padding-inline:.55rem;border:0;border-inline-start:1px solid #293b462b;background:transparent;color:var(--ink);font-size:.78rem;font-weight:900}
-.info-toggle:focus-visible{outline-offset:-4px}
 .can-scroll .info-window{overflow:hidden}
 .can-scroll .info-track{animation:info-scroll 48s linear infinite}
-.info-bar:hover .info-track,.info-bar:focus-within .info-track,.info-bar.is-paused .info-track{animation-play-state:paused}
 @keyframes info-scroll{to{transform:translateX(-50%)}}
 .result-count{margin-top:1rem;font-weight:800}
 .filters [data-clear-filters]{align-self:end;justify-self:start}
@@ -371,5 +368,5 @@ dialog .quote-notice:empty{margin:0}
 @media(max-width:620px){.info-bar{min-height:36px;font-size:.8rem}}
 @media(prefers-reduced-motion:reduce){
   .can-scroll .info-window{overflow:auto}
-  .info-messages[aria-hidden="true"],.info-toggle{display:none}
+  .info-messages[aria-hidden="true"]{display:none}
 }
