@@ -370,3 +370,32 @@ dialog .quote-notice:empty{margin:0}
   .can-scroll .info-window{overflow:auto}
   .info-messages[aria-hidden="true"]{display:none}
 }
+
+/* Vertical spacing for the homepage. */
+.home {
+  --home-section-space: 2.5rem;
+  --home-heading-space: 1.25rem;
+}
+.home .section{padding-block:var(--home-section-space)}
+.home .section-head{margin-bottom:var(--home-heading-space);row-gap:.7rem}
+.home .hero{padding-block-end:clamp(4rem,7vw,6rem)}
+.home .category-more{margin-block-start:.5rem}
+.home #destacados .selection-bar{margin-block:.75rem}
+.home #promociones{padding-block-end:clamp(2rem,3.4vw,3rem)}
+.home #galeria{padding-block-start:clamp(1rem,1.7vw,1.5rem)}
+.home .cities{margin-block-start:1.125rem}
+.home .quote .section{padding-block:calc(var(--home-section-space) + .5rem)}
+
+@media(min-width:621px){
+  .home{
+    --home-section-space:clamp(2.5rem,5.2vw,3.5rem);
+    --home-heading-space:1.5rem;
+  }
+}
+@media(min-width:1025px){
+  .home{--home-section-space:clamp(3.5rem,5vw,4.5rem)}
+}
+@media(max-width:620px){
+  .home #juegos,.home #cobertura{padding-block-end:2.25rem}
+  .home #destacados .section,.home #preguntas .section{padding-block-start:2.25rem}
+}
