@@ -3,6 +3,7 @@ import { categories, cities, gallery, inventory, reviews } from './catalog.js';
 const query = new URLSearchParams(location.search);
 const whatsapp = 'https://wa.me/56945380771';
 const catalog = document.querySelector('[data-catalog]');
+const showcase = catalog?.hasAttribute('data-showcase');
 const form = document.querySelector('#quote-form');
 const dialog = document.querySelector('#details-dialog');
 const menu = document.querySelector('.menu');
@@ -63,11 +64,12 @@ if (city) {
 
 function updateSelection() {
   persist();
-  document.querySelectorAll('[data-quote-link]').forEach(link => { link.href = quoteURL(city); });
+  document.querySelectorAll('[data-quote-link]').forEach(link => { link.href = showcase ? '#cotizar' : quoteURL(city); });
   const count = catalog?.querySelector('[data-count]');
   if (count) {
     const total = city ? selection[city].size : 0;
-    count.textContent = total === 1 ? '1 juego seleccionado' : `${total} juegos seleccionados`;
+    const label = total === 1 ? '1 juego seleccionado' : `${total} juegos seleccionados`;
+    count.textContent = showcase && city ? `${label} · ${cities[city]}` : label;
   }
   const list = form?.querySelector('[data-selection]');
   if (!list) return;
@@ -81,6 +83,7 @@ function updateSelection() {
   for (const product of products) {
     const remove = action(`${product.name} ×`, () => {
       selection[city].delete(product.id);
+      syncSelectionButtons(product.id, city);
       updateSelection();
       (list.querySelector('button') || form.elements.city).focus();
     }, '');
@@ -181,6 +184,11 @@ function productCard(product, productCity, selectable) {
   const title = node('h3', { text:product.name });
   const body = node('div', { className:'product-content' }, node('p', { className:'eyebrow', text:`${category.name} · ${cities[productCity]}` }), title);
   if (product.age || product.size) body.append(node('p', { text:[product.age, product.size && formatSize(product.size)].filter(Boolean).join(' · ') }));
+  if (product.images?.length) {
+    article.prepend(node('span', { className:'product-tag', text:category.name }));
+  }
+  body.append(node('p', { className:'product-rate', text:product.confirmedPrice
+    ? `$${number.format(product.confirmedPrice)} + IVA` : 'Tarifa a consultar' }));
   if (product.description) body.append(node('p', { text:product.description }));
   const buttons = node('div', { className:'actions' }, action('Ver ficha', () => openDetail(product, productCity)));
   if (selectable) buttons.append(selectionButton(product, productCity));
@@ -191,18 +199,72 @@ function productCard(product, productCity, selectable) {
 
 const categoryGrid = document.querySelector('[data-categories]');
 if (categoryGrid) {
-  for (const [index, category] of categories.slice(0, 8).entries()) {
-    const tile = node('a', { className:`category tone-${index % 4}`, attrs:{ href:`catalogo.html?categoria=${category.id}` } });
-    if (category.photo) tile.append(photo(category.photo, ''));
-    else tile.append(node('b', { text:category.icon, attrs:{ 'aria-hidden':'true' } }));
-    tile.append(node('span', { text:category.name }));
+  const primary = ['castillos', 'acuaticos', 'plaza', 'habilidad'];
+  const more = document.querySelector('[data-category-more]');
+  for (const category of categories.filter(({ id }) => !primary.includes(id))) {
+    more.append(node('a', { className:'category-link', text:`${category.name}`, attrs:{ href:`catalogo.html?ciudad=pucon&categoria=${category.id}` } }));
+  }
+  for (const [index, id] of primary.entries()) {
+    const category = categoryById.get(id);
+    const tile = node('a', { className:`category tone-${index}`, attrs:{ href:`catalogo.html?ciudad=pucon&categoria=${id}` } },
+      photo(category.photo, ''), node('span', {}, category.name, node('span', { className:'arrow', attrs:{ 'aria-hidden':'true' } })));
     categoryGrid.append(tile);
   }
 }
 
-for (const [selector, flag] of [['[data-featured]', 'featured'], ['[data-packs]', 'promo']]) {
-  const grid = document.querySelector(selector);
-  if (grid) grid.append(...inventory.pucon.filter(product => product[flag]).map(product => productCard(product, 'pucon', false)));
+const packs = document.querySelector('[data-packs]');
+if (packs) {
+  const promos = inventory.pucon.filter(product => product.promo);
+  const featured = promos.find(product => product.id === 'pack-delfin-lego');
+  const card = productCard(featured, 'pucon', true);
+  card.querySelector(':scope > img').replaceWith(node('div', { className:'pack-photos' },
+    ...featured.images.map((image, index) => photo(image, index === 0 ? 'Tobogán Delfín' : 'Tobogán Lego acuático'))));
+  document.querySelector('[data-promo-feature]').append(card);
+  packs.append(...promos.filter(product => product !== featured).map(product => productCard(product, 'pucon', true)));
+}
+
+const heroVideo = document.querySelector('#hero-video[data-src]');
+if (heroVideo?.dataset.src) {
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const toggle = document.querySelector('.hero-play');
+  const poster = heroVideo.previousElementSibling;
+
+  function loadHeroVideo() {
+    if (!heroVideo.hasAttribute('src')) heroVideo.src = heroVideo.dataset.src;
+  }
+
+  heroVideo.autoplay = false;
+  heroVideo.muted = true;
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => {
+    if (!heroVideo.paused) {
+      heroVideo.pause();
+      return;
+    }
+    loadHeroVideo();
+    heroVideo.play().catch(() => {});
+  });
+  heroVideo.addEventListener('playing', () => {
+    heroVideo.hidden = false;
+    poster.classList.add('video-poster');
+    toggle.textContent = 'Pausar video';
+  });
+  heroVideo.addEventListener('pause', () => { toggle.textContent = 'Reproducir video'; });
+  heroVideo.addEventListener('error', () => {
+    poster.classList.remove('video-poster');
+    heroVideo.hidden = true;
+    toggle.hidden = true;
+  });
+  motion.addEventListener('change', event => { if (event.matches) heroVideo.pause(); });
+  if (!motion.matches) {
+    const start = () => {
+      if (motion.matches) return;
+      loadHeroVideo();
+      heroVideo.play().catch(() => {});
+    };
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once:true });
+  }
 }
 
 const galleryGrid = document.querySelector('[data-gallery]');
@@ -210,13 +272,18 @@ if (galleryGrid) {
   for (const item of gallery) {
     const preview = action('', () => {
       const target = dialog.querySelector('[data-detail]');
-      target.replaceChildren(node('h2', { text:item.label, attrs:{ id:'detail-title' } }), photo(item.photo, item.label, false));
+      const media = item.video
+        ? node('video', { attrs:{ src:item.video, poster:`assets/${item.photo}.webp`, controls:'', playsinline:'', preload:'none', 'aria-label':item.label } })
+        : photo(item.photo, item.label, false);
+      target.replaceChildren(node('h2', { text:item.label, attrs:{ id:'detail-title' } }), media);
       dialog.showModal();
     }, 'gallery-button');
-    preview.setAttribute('aria-label', `Ampliar: ${item.label}`);
-    preview.append(photo(item.photo, item.label));
+    preview.setAttribute('aria-label', `${item.video ? 'Ver video' : 'Ampliar'}: ${item.label}`);
+    preview.append(photo(item.photo, ''));
+    if (item.video) preview.append(node('span', { className:'gallery-play', text:'▶', attrs:{ 'aria-hidden':'true' } }));
     galleryGrid.append(preview);
   }
+  dialog.addEventListener('close', () => dialog.querySelector('video')?.pause());
 }
 
 const reviewGrid = document.querySelector('[data-reviews]');
@@ -234,7 +301,7 @@ if (catalog) {
   const categoryFilter = catalog.querySelector('[name=category]');
   const search = catalog.querySelector('[name=search]');
   const results = catalog.querySelector('[data-results]');
-  cityFilter.value = city;
+  cityFilter.value = city || (showcase ? 'pucon' : '');
   categoryFilter.append(node('option', { text:'Todas las categorías', attrs:{ value:'' } }));
   for (const category of categories) categoryFilter.append(node('option', { text:category.name, attrs:{ value:category.id } }));
   if (categoryById.has(query.get('categoria'))) categoryFilter.value = query.get('categoria');
@@ -243,11 +310,13 @@ if (catalog) {
     city = cityFilter.value;
     const category = categoryFilter.value;
     const term = normalize(search.value.trim());
+    if (form) form.elements.city.value = city;
     const list = (inventory[city] ?? []).filter(product =>
       (!category || product.category === category) &&
       normalize(`${product.name} ${product.description ?? ''} ${categoryById.get(product.category).name}`).includes(term));
-    results.replaceChildren(...list.map(product => productCard(product, city, true)));
-    if (!list.length) {
+    const visible = showcase && !category && !term ? list.filter(product => product.featured) : list;
+    results.replaceChildren(...visible.map(product => productCard(product, city, true)));
+    if (!visible.length) {
       let title = 'Elige una ciudad para explorar';
       let description = 'Los juegos y condiciones pueden variar según el lugar de tu evento.';
       if (city && !inventory[city].length) {
@@ -304,15 +373,4 @@ if (form) {
     link.click();
   });
   updateSelection();
-}
-
-if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add('arrived');
-      observer.unobserve(entry.target);
-    }
-  }, { threshold:.1 });
-  document.querySelectorAll('.section-head, .steps, .cities, .promo').forEach(element => observer.observe(element));
 }
