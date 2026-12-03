@@ -1,4 +1,4 @@
-import { categories, cities, confirmedPrice, gallery, inventory, reviews } from './catalog.js';
+import { basicPackExtras, catalogPrice, categories, cities, commercialTerms, gallery, inventory, reviews } from './catalog.js';
 
 const query = new URLSearchParams(location.search);
 const whatsapp = 'https://wa.me/56945380771';
@@ -251,19 +251,29 @@ document.addEventListener('keydown', event => {
 
 const formatSize = size => `${size.map(value => number.format(value)).join(' × ')} m`;
 
-function priceLabel(product, productCity) {
-  const price = confirmedPrice(product, productCity);
-  return price ? `$${number.format(price)} + IVA` : 'Tarifa a consultar';
+function priceLabel(price) {
+  if (!price?.amount) return 'Tarifa a consultar';
+  const quantity = price.units ? `${price.units} por ` : '';
+  const prefix = price.from ? 'Desde ' : '';
+  const tax = { excluded:' + IVA', included:' (IVA incluido)' }[price.tax] || '';
+  return `${prefix}${quantity}$${number.format(price.amount)}${tax}`;
 }
 
-function productFacts(product, productCity) {
+function productFacts(product, productCity, terms) {
+  const price = catalogPrice(product, productCity);
   return [
     ['Edad recomendada', product.age || 'Edad por consultar'],
+    ['Capacidad', product.capacity && `Hasta ${product.capacity} niños`],
     ['Largo × ancho × alto', product.size ? formatSize(product.size) : 'Dimensiones por consultar'],
     ['Modalidad', product.modes],
+    ['Duración', product.duration || 'Consultar detalles'],
+    ['Horario', terms.schedule],
     ['Requisitos de instalación', product.requirements || 'Consultar detalles'],
-    ['Precio', priceLabel(product, productCity)],
-    ['Traslado', 'Consultar costo según sector o comuna'],
+    [terms.status ? 'Tarifa publicada en el catálogo' : 'Precio', priceLabel(price)],
+    ['Impuestos', price && !price.tax && 'IVA por consultar'],
+    ['Traslado', terms.transport || 'Consultar costo según sector o comuna'],
+    ['Condiciones', terms.terms],
+    ['Abono de reserva indicado en el catálogo', terms.deposit],
   ].filter(([, value]) => value);
 }
 
@@ -313,13 +323,32 @@ function openDetail(product, productCity) {
       target.append(node('div', { className:'actions' }, action('Foto anterior', () => changeImage(-1)), action('Foto siguiente', () => changeImage(1))), status);
     }
   }
+  if (product.imageNote) target.append(node('p', { className:'fine', text:product.imageNote }));
+  if (!product.images?.length) target.append(node('p', { className:'fine', text:'Fotografía pendiente' }));
+  const terms = commercialTerms(product, productCity);
+  if (terms.status) target.append(node('p', { className:'fine', text:terms.status }));
   if (productCity === 'santiago') {
     target.append(node('p', { className:'fine', text:'Confirma disponibilidad para Santiago al cotizar.' }));
   }
   if (product.description) target.append(node('p', { text:product.description }));
   const details = node('dl');
-  for (const [label, value] of productFacts(product, productCity)) details.append(node('dt', { text:label }), node('dd', { text:value }));
-  target.append(details, selectionButton(product, productCity));
+  for (const [label, value] of productFacts(product, productCity, terms)) {
+    details.append(node('dt', { text:label }), node('dd', { text:value }));
+  }
+  target.append(details);
+  if (product.includes?.length) {
+    const items = product.includes.map(text => node('li', { text }));
+    target.append(node('h3', { text:'Qué incluye' }), node('ul', {}, ...items));
+  }
+  if (product.id === 'casa-basico') {
+    const extras = basicPackExtras.map(extra => node('li', {
+      text:[extra.name, extra.description, priceLabel(extra)].filter(Boolean).join(' · '),
+    }));
+    target.append(node('h3', { text:'Adicionales del Pack Básico' }),
+      node('p', { className:'fine', text:'Consulta el IVA y la disponibilidad de los adicionales. Indica cuáles te interesan en los comentarios de tu cotización.' }),
+      node('ul', {}, ...extras));
+  }
+  target.append(selectionButton(product, productCity));
   dialog.showModal();
 }
 
@@ -329,7 +358,7 @@ function productCard(product, productCity, selectable) {
   const category = categoryById.get(product.category);
   const article = node('article', { className:`product ${product.category === 'packs' ? 'pack-card' : ''}` });
   article.append(product.images?.length
-    ? photo(product.images[0], product.category === 'packs' ? `Equipamiento del pack ${product.name}` : product.name)
+    ? photo(product.images[0], product.imageNote ? `Foto referencial de ${product.name}` : product.name)
     : node('div', { className:`product-art tone-${categories.indexOf(category) % 4}`, attrs:{ 'aria-hidden':'true' } }, node('span', { className:'product-mark', text:category.icon })));
   const title = node('h3', { text:product.name });
   const body = node('div', { className:'product-content' }, node('p', { className:'eyebrow', text:`${category.name} · ${cities[productCity]}` }), title);
@@ -341,7 +370,11 @@ function productCard(product, productCity, selectable) {
   if (product.images?.length) {
     article.prepend(node('span', { className:'product-tag', text:category.name }));
   }
-  body.append(node('p', { className:'product-rate', text:priceLabel(product, productCity) }));
+  body.append(node('p', { className:'product-rate', text:priceLabel(catalogPrice(product, productCity)) }));
+  const { status } = commercialTerms(product, productCity);
+  if (status) body.append(node('p', { className:'fine', text:status }));
+  const imageNote = product.imageNote || (!product.images?.length && 'Fotografía pendiente');
+  if (imageNote) body.append(node('p', { className:'fine', text:imageNote }));
   if (product.description) body.append(node('p', { text:product.description }));
   const buttons = node('div', { className:'actions' }, action('Ver ficha', () => openDetail(product, productCity)));
   if (selectable) buttons.append(selectionButton(product, productCity));
@@ -484,7 +517,7 @@ if (catalog) {
       (!category || product.category === category) &&
       (!age || overlapsAge(product.age, age)) &&
       (!size || footprintSize(product.size) === size) &&
-      normalize(`${product.name} ${product.description ?? ''} ${categoryById.get(product.category).name}`).includes(term));
+      normalize(`${product.name} ${product.description ?? ''} ${product.includes?.join(' ') ?? ''} ${categoryById.get(product.category).name}`).includes(term));
     const visible = showcase
       ? (category || term ? list : [...list.filter(product => product.featured), ...list.filter(product => !product.featured)]).slice(0, 6)
       : list;

@@ -15,18 +15,18 @@ Sitio estático en español de Chile para explorar juegos de arriendo y preparar
 
 Se revisó MyR2 en el commit `516c14d` como referencia técnica para estructura semántica, menú, formularios, transiciones, imágenes, responsive y metadatos. El diseño y el código de este sitio se implementaron para Ríe y Salta.
 
-Las fichas de Pucón se basan en el Catálogo Pucón 2026 comprimido. El logo y las fotos de equipamiento se extrajeron del PDF y se convirtieron a WebP. Las fotos con publicidad incrustada o menores identificables se reservaron para después de recibir originales o autorización. Se documentan edades y dimensiones donde aparecen en el catálogo. Los packs publicados se presentan como opciones para consultar vigencia. La URL utilizada para metadatos corresponde al alojamiento privado de Sites.
+### Catálogo Pucón 2026
 
-## Pendientes comerciales
+Se cotejaron las 29 páginas del PDF. El catálogo digital de Pucón contiene 40 fichas: 26 juegos y complementos (pp. 2–4 y 6–10), seis packs (pp. 11–13), cuatro animaciones (pp. 15–18) y cuatro packs de Casa de cumpleaños (pp. 19–23). Las 36 fichas existentes conservan sus identificadores y todas aparecen en el PDF. Se añadieron Pack básico, Pack Castillo, Pack Tobogán y Pack Full. Los 10 adicionales de la p. 25 se documentan en la ficha del Pack básico porque sus condiciones y precios dependen del servicio. Las pp. 26–29 describen condiciones, reserva y cierre del documento.
 
-- Incorporar los productos y las condiciones de Santiago cuando se confirme el material.
-- Validar tarifas, vigencia de promociones, condiciones de traslado y pago, y requisitos de instalación faltantes. Las fichas muestran el precio cuando se completa el campo `confirmedPrice`.
-- Confirmar la vigencia del servicio de casa de cumpleaños antes de incorporarlo como oferta activa.
-- Incorporar fotos originales que faltan, videos con permiso y reseñas autorizadas. Las reseñas permanecen ocultas hasta contar con contenido.
+- El PDF indica «+ IVA» en 39 tarifas principales. Atriles figura como 4 por $15.000 y el impuesto queda por consultar. El recargo por un litro de líquido para burbujas es $5.000 y el PDF no indica el IVA del adicional. En el caso del castillo adicional del Pack básico, la cifra de la p. 25 figura como «$40.00» y el sitio muestra «Tarifa a consultar».
+- Las seis promociones de juegos y el Pack Mixto de animación tienen tarifa publicada, pero el PDF no indica vigencia. Las fichas piden confirmarla con el equipo. Los packs de Casa de cumpleaños también requieren confirmar el servicio y la tarifa. El traslado del Tobogán Delfín queda por consultar porque su ficha de la p. 4 no indica si está incluido.
+- Se optimizaron las fotos de Yenga XL, máquina de burbujas y Casa de cumpleaños. Los cuatro packs de animación conservan el marcador «Fotografía pendiente». Quedan pendientes fotos propias del contenido exacto de los packs que usan imágenes referenciales y del muro de escalada como adicional.
+- Los 26 juegos y complementos que se muestran en Santiago siguen siendo referenciales. Las tarifas, impuestos, costos de traslado y abonos extraídos de este PDF corresponden a Pucón.
 
 ## Verificación
 
-Se verificaron enlaces internos, archivos de imágenes, sintaxis de JavaScript, sitemap y 36 fichas. Una prueba automatizada de Chromium cargó las tres páginas en anchos de 320, 375, 390, 430, 768, 1024, 1440 y 1920 px y comprobó que no hubiera desbordamiento horizontal. También verificó navegación por teclado, menú móvil, galería, preguntas frecuentes, filtros, fichas, selección separada por ciudad y validación del formulario. Se interceptó la apertura de WhatsApp para comprobar el número, la codificación y el contenido del mensaje sin enviar una consulta. La prueba automatizada usó los recursos locales, incluidas las fuentes Fredoka y Nunito Sans.
+Se verificaron enlaces internos, archivos de imágenes, sintaxis de JavaScript, sitemap y las fichas del catálogo. Una prueba automatizada de Chromium cargó las tres páginas en anchos de 320, 375, 390, 430, 768, 1024, 1440 y 1920 px y comprobó que no hubiera desbordamiento horizontal. También verificó navegación por teclado, menú móvil, galería, preguntas frecuentes, filtros, fichas, selección separada por ciudad y validación del formulario. Se interceptó la apertura de WhatsApp para comprobar el número, la codificación y el contenido del mensaje sin enviar una consulta. La prueba automatizada usó los recursos locales, incluidas las fuentes Fredoka y Nunito Sans.
 
 ## GitHub Pages
 
