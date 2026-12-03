@@ -13,7 +13,7 @@ export const categories = [
   { id: 'complementos', name: 'Complementos', icon: '✿', photo: 'atriles' },
 ];
 
-const pucon = [
+const products = [
   { id:'premium-gold', category:'castillos', name:'Castillo Premium gold', age:'2 a 8 años', size:[4,3,2.5], images:['gold'], featured:true },
   { id:'plaza-especial', category:'castillos', name:'Castillo plaza especial', age:'2 a 8 años', size:[4,3,2.5], images:['plaza-especial'] },
   { id:'multiplane', category:'castillos', name:'Obstáculo multiplane', age:'3 a 9 años', size:[6,5,3], images:['multiplane'] },
@@ -52,7 +52,15 @@ const pucon = [
   { id:'animacion-cursos', category:'animaciones', name:'Pack animación especial cursos', description:'2 horas. Máximo 40 niños. Dos monitoras con tutú, distintivos, parlante, micrófono, 50 globos largos para globoflexia, juegos, concursos y baile entretenido.' },
 ];
 
-export const inventory = { santiago: [], pucon };
+// Santiago uses the shared game profiles until its own inventory is confirmed.
+const santiago = products.filter(product => product.category !== 'packs' && product.category !== 'animaciones');
+const santiagoPrices = new Map();
+
+export const inventory = { santiago, pucon: products };
+
+export function confirmedPrice(product, city) {
+  return city === 'santiago' ? santiagoPrices.get(product.id) : product.confirmedPrice;
+}
 
 export const gallery = [
   { photo:'hero', label:'Castillo Isla y Tobogán Candy instalados al aire libre' },

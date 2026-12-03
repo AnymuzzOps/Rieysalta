@@ -1,4 +1,4 @@
-import { categories, cities, gallery, inventory, reviews } from './catalog.js';
+import { categories, cities, confirmedPrice, gallery, inventory, reviews } from './catalog.js';
 
 const query = new URLSearchParams(location.search);
 const whatsapp = 'https://wa.me/56945380771';
@@ -15,6 +15,7 @@ const cartContinue = cart?.querySelector('[data-cart-continue]');
 const cartClear = cart?.querySelector('[data-cart-clear]');
 const notice = document.querySelector('[data-quote-notice]');
 let noticeTimer;
+let cartOpener;
 const menu = document.querySelector('.menu');
 const navigation = document.querySelector('#navigation');
 const number = new Intl.NumberFormat('es-CL');
@@ -156,11 +157,35 @@ function renderCart() {
   cartClear.disabled = !total;
 }
 
+function openCart(opener) {
+  if (!cart || cart.open) return;
+  cartOpener = opener;
+  setMenu(false);
+  cart.showModal();
+}
+
 if (cart) {
   cartToggle.hidden = false;
-  cartToggle.addEventListener('click', () => {
-    setMenu(false);
-    cart.showModal();
+  cartToggle.addEventListener('click', () => openCart(cartToggle));
+  cart.addEventListener('close', () => {
+    if (cart.open) return;
+    if (cartOpener?.isConnected) cartOpener.focus({ preventScroll:true });
+    cartOpener = null;
+  });
+
+  // Backdrop events target the dialog. Check both ends of the gesture.
+  function outsideCart(event) {
+    if (event.target !== cart) return false;
+    const { left, right, top, bottom } = cart.getBoundingClientRect();
+    return event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom;
+  }
+
+  let startedOutside = false;
+  cart.addEventListener('pointerdown', event => { startedOutside = outsideCart(event); });
+  cart.addEventListener('pointercancel', () => { startedOutside = false; });
+  cart.addEventListener('click', event => {
+    if (startedOutside && outsideCart(event)) cart.close();
+    startedOutside = false;
   });
   cartClose.addEventListener('click', () => cart.close());
   cartClear.addEventListener('click', () => {
@@ -171,6 +196,9 @@ if (cart) {
   cartContinue.addEventListener('click', () => {
     city = cartCity.value;
     if (!city) return;
+    cartOpener = null;
+    cart.close();
+    if (dialog?.open) dialog.close();
     if (!form) {
       persist();
       location.href = quoteURL(city);
@@ -178,7 +206,6 @@ if (cart) {
     }
     form.elements.city.value = city;
     updateSelection();
-    cart.close();
     location.hash = 'cotizar';
     document.querySelector('#quote-title').focus({ preventScroll:true });
   });
@@ -186,7 +213,7 @@ if (cart) {
 
 function announceAddition() {
   clearTimeout(noticeTimer);
-  const target = dialog?.open ? dialog : document.body;
+  const target = cart?.open ? cartItems : document.body;
   if (notice.parentElement !== target) target.append(notice);
   notice.textContent = 'Juego agregado a tu cotización';
   noticeTimer = setTimeout(() => { notice.textContent = ''; }, 2500);
@@ -214,13 +241,18 @@ document.addEventListener('keydown', event => {
 
 const formatSize = size => `${size.map(value => number.format(value)).join(' × ')} m`;
 
-function productFacts(product) {
+function priceLabel(product, productCity) {
+  const price = confirmedPrice(product, productCity);
+  return price ? `$${number.format(price)} + IVA` : 'Tarifa a consultar';
+}
+
+function productFacts(product, productCity) {
   return [
     ['Edad recomendada', product.age],
     ['Largo × ancho × alto', product.size && formatSize(product.size)],
     ['Modalidad', product.modes],
     ['Requisitos de instalación', product.requirements || 'Consultar detalles'],
-    ['Precio', product.confirmedPrice ? `$${number.format(product.confirmedPrice)} + IVA` : 'Consultar tarifa vigente'],
+    ['Precio', priceLabel(product, productCity)],
     ['Traslado', 'Consultar costo según sector o comuna'],
   ].filter(([, value]) => value);
 }
@@ -233,7 +265,11 @@ function selectionButton(product, productCity) {
     city = productCity;
     if (form) form.elements.city.value = city;
     updateSelection();
-    if (added) announceAddition();
+    if (added) {
+      cartCity.value = productCity;
+      openCart(control);
+      announceAddition();
+    }
   }, 'btn dark');
   control.dataset.productId = product.id;
   control.dataset.productCity = productCity;
@@ -266,9 +302,12 @@ function openDetail(product, productCity) {
       target.append(node('div', { className:'actions' }, action('Foto anterior', () => changeImage(-1)), action('Foto siguiente', () => changeImage(1))), status);
     }
   }
+  if (productCity === 'santiago') {
+    target.append(node('p', { className:'fine', text:'Confirma disponibilidad para Santiago al cotizar.' }));
+  }
   if (product.description) target.append(node('p', { text:product.description }));
   const details = node('dl');
-  for (const [label, value] of productFacts(product)) details.append(node('dt', { text:label }), node('dd', { text:value }));
+  for (const [label, value] of productFacts(product, productCity)) details.append(node('dt', { text:label }), node('dd', { text:value }));
   target.append(details, selectionButton(product, productCity));
   dialog.showModal();
 }
@@ -287,8 +326,7 @@ function productCard(product, productCity, selectable) {
   if (product.images?.length) {
     article.prepend(node('span', { className:'product-tag', text:category.name }));
   }
-  body.append(node('p', { className:'product-rate', text:product.confirmedPrice
-    ? `$${number.format(product.confirmedPrice)} + IVA` : 'Tarifa a consultar' }));
+  body.append(node('p', { className:'product-rate', text:priceLabel(product, productCity) }));
   if (product.description) body.append(node('p', { text:product.description }));
   const buttons = node('div', { className:'actions' }, action('Ver ficha', () => openDetail(product, productCity)));
   if (selectable) buttons.append(selectionButton(product, productCity));
@@ -401,6 +439,8 @@ if (catalog) {
   const categoryFilter = catalog.querySelector('[name=category]');
   const search = catalog.querySelector('[name=search]');
   const results = catalog.querySelector('[data-results]');
+  const cityNote = node('p', { className:'fine catalog-city-note', text:'Catálogo referencial de Santiago. Confirma disponibilidad y condiciones al cotizar.' });
+  results.before(cityNote);
   cityFilter.value = city || (showcase ? 'pucon' : '');
   categoryFilter.append(node('option', { text:'Todas las categorías', attrs:{ value:'' } }));
   for (const category of categories) categoryFilter.append(node('option', { text:category.name, attrs:{ value:category.id } }));
@@ -408,6 +448,7 @@ if (catalog) {
 
   function render() {
     const browsingCity = cityFilter.value;
+    cityNote.hidden = browsingCity !== 'santiago';
     const category = categoryFilter.value;
     const term = normalize(search.value.trim());
     const list = (inventory[browsingCity] ?? []).filter(product =>
@@ -444,6 +485,11 @@ if (catalog) {
 }
 
 if (form) {
+  const floating = document.querySelector('.floating');
+  if (floating && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => { floating.hidden = entry.isIntersecting; });
+    observer.observe(form.closest('#cotizar'));
+  }
   form.elements.city.value = city;
   const date = form.elements.date;
   const localDate = new Intl.DateTimeFormat('sv-SE', { timeZone:'America/Santiago' }).format();
