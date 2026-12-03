@@ -6,6 +6,15 @@ const catalog = document.querySelector('[data-catalog]');
 const showcase = catalog?.hasAttribute('data-showcase');
 const form = document.querySelector('#quote-form');
 const dialog = document.querySelector('#details-dialog');
+const cart = document.querySelector('#quote-cart');
+const cartToggle = document.querySelector('[data-cart-toggle]');
+const cartCity = cart?.querySelector('[data-cart-city]');
+const cartItems = cart?.querySelector('[data-cart-items]');
+const cartClose = cart?.querySelector('[data-cart-close]');
+const cartContinue = cart?.querySelector('[data-cart-continue]');
+const cartClear = cart?.querySelector('[data-cart-clear]');
+const notice = document.querySelector('[data-quote-notice]');
+let noticeTimer;
 const menu = document.querySelector('.menu');
 const navigation = document.querySelector('#navigation');
 const number = new Intl.NumberFormat('es-CL');
@@ -36,9 +45,12 @@ function readSelection() {
 }
 
 const saved = readSelection();
-const selection = Object.fromEntries(Object.keys(cities).map(city => [
+function selectionFrom(saved) {
+  return Object.fromEntries(Object.keys(cities).map(city => [
   city, new Set(Array.isArray(saved[city]) ? saved[city].filter(id => inventory[city].some(product => product.id === id)) : []),
 ]));
+}
+let selection = selectionFrom(saved);
 let city = Object.hasOwn(cities, query.get('ciudad')) ? query.get('ciudad') :
   Object.hasOwn(cities, saved.city) ? saved.city : '';
 
@@ -57,13 +69,27 @@ function quoteURL(targetCity) {
 }
 
 if (city) {
-  for (const id of query.getAll('juego')) {
+  const incoming = query.getAll('juego');
+  for (const id of incoming) {
     if (inventory[city].some(product => product.id === id)) selection[city].add(id);
+  }
+  if (incoming.length) {
+    const url = new URL(location.href);
+    url.searchParams.delete('juego');
+    history.replaceState(history.state, '', url);
   }
 }
 
-function updateSelection() {
-  persist();
+function selectedProducts(productCity) {
+  return inventory[productCity]?.filter(product => selection[productCity].has(product.id)) ?? [];
+}
+
+function updateSelection(save = true) {
+  if (save) persist();
+  document.querySelectorAll('[data-product-id]').forEach(button => {
+    updateSelectionButton(button, button.dataset.productId, button.dataset.productCity);
+  });
+  renderCart();
   document.querySelectorAll('[data-quote-link]').forEach(link => { link.href = showcase ? '#cotizar' : quoteURL(city); });
   const count = catalog?.querySelector('[data-count]');
   if (count) {
@@ -73,8 +99,11 @@ function updateSelection() {
   }
   const list = form?.querySelector('[data-selection]');
   if (!list) return;
+  const quoteStatus = form.querySelector('[data-quote-status]');
+  quoteStatus.hidden = true;
+  quoteStatus.replaceChildren();
   list.replaceChildren();
-  const products = inventory[city]?.filter(product => selection[city].has(product.id)) ?? [];
+  const products = selectedProducts(city);
   if (!products.length) {
     list.append(node('p', { className:'fine', text:'Puedes cotizar sin elegir juegos o agregarlos desde el catálogo.' }));
     return;
@@ -83,7 +112,6 @@ function updateSelection() {
   for (const product of products) {
     const remove = action(`${product.name} ×`, () => {
       selection[city].delete(product.id);
-      syncSelectionButtons(product.id, city);
       updateSelection();
       (list.querySelector('button') || form.elements.city).focus();
     }, '');
@@ -92,6 +120,83 @@ function updateSelection() {
   }
   list.append(node('strong', { text:'Juegos de interés' }), chips);
 }
+
+function renderCart() {
+  if (!cart) return;
+  const groups = Object.keys(cities).filter(key => selection[key].size);
+  const total = groups.reduce((sum, key) => sum + selection[key].size, 0);
+  cartToggle.querySelector('[data-cart-count]').textContent = total;
+  cartToggle.setAttribute('aria-label', `Abrir carrito de cotización, ${total} ${total === 1 ? 'juego' : 'juegos'}`);
+  cartItems.replaceChildren();
+  if (!groups.length) cartItems.append(node('p', { text:'Tu cotización está vacía.' }));
+
+  for (const key of groups) {
+    const rows = node('ul', { className:'cart-list' });
+    for (const product of selectedProducts(key)) {
+      const remove = action('Quitar', () => {
+        const index = [...cartItems.querySelectorAll('button')].indexOf(remove);
+        selection[key].delete(product.id);
+        updateSelection();
+        const controls = cartItems.querySelectorAll('button');
+        (controls[Math.min(index, controls.length - 1)] || cartClose).focus();
+      });
+      remove.setAttribute('aria-label', `Quitar ${product.name} de ${cities[key]}`);
+      const thumbnail = product.images?.[0]
+        ? photo(product.images[0], '')
+        : node('span', { className:'cart-placeholder', attrs:{ 'aria-hidden':'true' } });
+      rows.append(node('li', {}, thumbnail, node('strong', { text:product.name }), remove));
+    }
+    cartItems.append(node('section', {}, node('h3', { text:cities[key] }), rows));
+  }
+  const previousCity = cartCity.value;
+  cartCity.replaceChildren(...groups.map(key => node('option', { text:cities[key], attrs:{ value:key } })));
+  cartCity.value = groups.includes(previousCity) ? previousCity : groups.includes(city) ? city : groups[0] ?? '';
+  cart.querySelector('[data-cart-city-field]').hidden = groups.length < 2;
+  cartContinue.disabled = !total;
+  cartClear.disabled = !total;
+}
+
+if (cart) {
+  cartToggle.hidden = false;
+  cartToggle.addEventListener('click', () => {
+    setMenu(false);
+    cart.showModal();
+  });
+  cartClose.addEventListener('click', () => cart.close());
+  cartClear.addEventListener('click', () => {
+    for (const products of Object.values(selection)) products.clear();
+    updateSelection();
+    cartClose.focus();
+  });
+  cartContinue.addEventListener('click', () => {
+    city = cartCity.value;
+    if (!city) return;
+    if (!form) {
+      persist();
+      location.href = quoteURL(city);
+      return;
+    }
+    form.elements.city.value = city;
+    updateSelection();
+    cart.close();
+    location.hash = 'cotizar';
+    document.querySelector('#quote-title').focus({ preventScroll:true });
+  });
+}
+
+function announceAddition() {
+  clearTimeout(noticeTimer);
+  const target = dialog?.open ? dialog : document.body;
+  if (notice.parentElement !== target) target.append(notice);
+  notice.textContent = 'Juego agregado a tu cotización';
+  noticeTimer = setTimeout(() => { notice.textContent = ''; }, 2500);
+}
+
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) return;
+  selection = selectionFrom(readSelection());
+  updateSelection(false);
+});
 
 function setMenu(open) {
   menu?.setAttribute('aria-expanded', String(open));
@@ -122,12 +227,13 @@ function productFacts(product) {
 
 function selectionButton(product, productCity) {
   const control = action('', () => {
-    if (selection[productCity].has(product.id)) selection[productCity].delete(product.id);
-    else selection[productCity].add(product.id);
+    const products = selection[productCity];
+    const added = !products.delete(product.id);
+    if (added) products.add(product.id);
     city = productCity;
     if (form) form.elements.city.value = city;
     updateSelection();
-    syncSelectionButtons(product.id, productCity);
+    if (added) announceAddition();
   }, 'btn dark');
   control.dataset.productId = product.id;
   control.dataset.productCity = productCity;
@@ -139,12 +245,6 @@ function updateSelectionButton(button, id, productCity) {
   const active = selection[productCity].has(id);
   button.textContent = active ? 'Quitar de cotización' : 'Agregar a cotización';
   button.setAttribute('aria-pressed', String(active));
-}
-
-function syncSelectionButtons(id, productCity) {
-  document.querySelectorAll('[data-product-id]').forEach(button => {
-    if (button.dataset.productId === id && button.dataset.productCity === productCity) updateSelectionButton(button, id, productCity);
-  });
 }
 
 function openDetail(product, productCity) {
@@ -307,33 +407,40 @@ if (catalog) {
   if (categoryById.has(query.get('categoria'))) categoryFilter.value = query.get('categoria');
 
   function render() {
-    city = cityFilter.value;
+    const browsingCity = cityFilter.value;
     const category = categoryFilter.value;
     const term = normalize(search.value.trim());
-    if (form) form.elements.city.value = city;
-    const list = (inventory[city] ?? []).filter(product =>
+    const list = (inventory[browsingCity] ?? []).filter(product =>
       (!category || product.category === category) &&
       normalize(`${product.name} ${product.description ?? ''} ${categoryById.get(product.category).name}`).includes(term));
-    const visible = showcase && !category && !term ? list.filter(product => product.featured) : list;
-    results.replaceChildren(...visible.map(product => productCard(product, city, true)));
+    const visible = showcase
+      ? (category || term ? list : [...list.filter(product => product.featured), ...list.filter(product => !product.featured)]).slice(0, 6)
+      : list;
+    results.replaceChildren(...visible.map(product => productCard(product, browsingCity, true)));
     if (!visible.length) {
       let title = 'Elige una ciudad para explorar';
       let description = 'Los juegos y condiciones pueden variar según el lugar de tu evento.';
-      if (city && !inventory[city].length) {
-        title = `Catálogo de ${cities[city]} en preparación`;
+      if (browsingCity && !inventory[browsingCity].length) {
+        title = `Catálogo de ${cities[browsingCity]} en preparación`;
         description = 'Cuéntanos lo que buscas y el equipo te orientará sobre las opciones disponibles.';
-      } else if (city) {
+      } else if (browsingCity) {
         title = 'Sin resultados para esos filtros';
         description = 'Prueba con otra categoría o cambia tu búsqueda.';
       }
       results.append(node('div', { className:'empty' }, node('h3', { text:title }), node('p', { text:description })));
     }
+  }
+
+  function chooseCity() {
+    city = cityFilter.value;
+    if (form) form.elements.city.value = city;
+    render();
     updateSelection();
   }
-  cityFilter.addEventListener('change', render);
+  cityFilter.addEventListener('change', chooseCity);
   categoryFilter.addEventListener('change', render);
   search.addEventListener('input', render);
-  render();
+  chooseCity();
 }
 
 if (form) {
@@ -351,7 +458,7 @@ if (form) {
     if (!form.reportValidity()) return;
 
     const eventCity = data.get('city');
-    const products = inventory[eventCity].filter(product => selection[eventCity].has(product.id));
+    const products = selectedProducts(eventCity);
     const parts = String(data.get('date')).split('-');
     const name = String(data.get('name')).trim();
     const notes = String(data.get('notes')).trim();
