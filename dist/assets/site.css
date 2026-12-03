@@ -110,7 +110,7 @@ textarea{resize:vertical}
 .footer p{margin-top:.5rem}
 .footer h2{font-size:1.12rem;margin-bottom:.45rem}
 .footer-grid>div>a:not(.brand){display:block;width:fit-content;padding:.2rem 0}
-.floating{position:fixed;z-index:5;right:1rem;bottom:1rem;background:#165841;color:#fff;text-decoration:none;border-radius:50%;display:grid;place-items:center;width:3rem;height:3rem;box-shadow:0 4px 15px #1f312d25}
+.floating{position:fixed;z-index:5;right:1rem;bottom:1rem;background:#25d366;color:#fff;text-decoration:none;border-radius:50%;display:grid;place-items:center;width:3.5rem;height:3.5rem;box-shadow:0 4px 15px #1f312d25}
 dialog{max-width:min(38rem,calc(100% - 2rem));max-height:calc(100% - 2rem);border:1px solid var(--line);border-radius:var(--radius);padding:1.25rem;color:var(--ink);background:var(--white)}
 dialog::backdrop{background:#152f2eb5}
 dialog .close{margin-bottom:.7rem}
@@ -269,8 +269,7 @@ dialog video{display:block;width:100%;max-height:65vh;margin-top:1rem}
 .footer{background:var(--paper)}
 .footer-grid{position:relative;padding-top:2rem}
 .footer-grid::before{border-radius:2rem}
-.floating{background:var(--deep)}
-.floating svg{width:1.5rem;height:1.5rem;fill:currentColor}
+.floating svg{width:1.85rem;height:1.85rem;fill:currentColor}
 
 @media(max-width:850px){
   .hero h1{font-size:clamp(2.8rem,6.8vw,4.8rem)}
@@ -316,8 +315,9 @@ body:has(.cart[open]){overflow:hidden}
 .cart-list .btn{padding:.45rem .6rem;font-size:.83rem}
 .cart-actions{display:grid;gap:.6rem;padding-bottom:max(1rem,env(safe-area-inset-bottom))}
 .cart-actions .btn:disabled{opacity:.55;cursor:default;transform:none}
-.quote-notice{position:fixed;z-index:11;inset:5.3rem 0 auto;margin:0 auto;width:max-content;max-width:calc(100% - 2rem);padding:.65rem 1rem;border-radius:2rem;background:var(--deep);color:var(--white);font-weight:800;pointer-events:none}
-.quote-notice:empty{opacity:0;padding:0}
+.quote-notice{position:fixed;z-index:11;inset:5.3rem 0 auto;margin:0 auto;width:max-content;max-width:calc(100% - 2rem);padding:.65rem 1rem;border-radius:2rem;background:var(--deep);color:var(--white);font-weight:800;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+.quote-notice.is-visible{opacity:1;visibility:visible}
+.quote-notice:empty{padding:0}
 dialog .quote-notice{position:sticky;inset:auto 0 0;margin:.7rem auto 0}
 dialog .quote-notice:empty{margin:0}
 @keyframes cart-in{from{transform:translateX(100%)}to{transform:none}}
@@ -348,4 +348,28 @@ dialog .quote-notice:empty{margin:0}
   .hero h1{font-size:clamp(2.95rem,10vw,4rem);max-width:9.2ch}
   .hero-photo img,.hero-photo video{aspect-ratio:1.15}
   .cart{width:min(calc(100% - 1rem),27rem);border-radius:0}
+}
+
+.info-bar{display:flex;align-items:center;min-height:40px;border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--pink) 20%,var(--sun) 20% 40%,var(--grass) 40% 60%,var(--sky) 60% 80%,var(--violet) 80%) 1;background:color-mix(in srgb,var(--sun) 56%,white);color:var(--ink);font-size:.86rem;font-weight:800}
+.info-window{min-width:0;flex:1;overflow:auto;scrollbar-width:none}
+.info-window:focus-visible{outline-offset:-3px}
+.info-track{display:flex;width:max-content}
+.info-messages{display:flex;justify-content:space-around;align-items:center;min-width:100vw;list-style:none;padding:0;margin:0;white-space:nowrap}
+.info-messages li{display:flex;align-items:center;gap:1rem;padding-inline:.5rem}
+.info-messages li::after{content:"";width:.35rem;height:.35rem;border-radius:50%;background:var(--pink)}
+.info-messages li:nth-child(2n)::after{background:var(--violet)}
+.info-messages li:nth-child(3n)::after{background:var(--grass)}
+.info-toggle{flex:none;align-self:stretch;min-width:5rem;padding-inline:.55rem;border:0;border-inline-start:1px solid #293b462b;background:transparent;color:var(--ink);font-size:.78rem;font-weight:900}
+.info-toggle:focus-visible{outline-offset:-4px}
+.can-scroll .info-window{overflow:hidden}
+.can-scroll .info-track{animation:info-scroll 48s linear infinite}
+.info-bar:hover .info-track,.info-bar:focus-within .info-track,.info-bar.is-paused .info-track{animation-play-state:paused}
+@keyframes info-scroll{to{transform:translateX(-50%)}}
+.result-count{margin-top:1rem;font-weight:800}
+.filters [data-clear-filters]{align-self:end;justify-self:start}
+
+@media(max-width:620px){.info-bar{min-height:36px;font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){
+  .can-scroll .info-window{overflow:auto}
+  .info-messages[aria-hidden="true"],.info-toggle{display:none}
 }
