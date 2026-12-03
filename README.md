@@ -35,3 +35,7 @@ En **Settings → Pages → Build and deployment → Source**, selecciona **GitH
 La configuración anterior publicaba la raíz de `main`. Como allí estaba el README y la portada estaba en `dist/index.html`, Pages generaba la portada a partir del README. El workflow sube el contenido de `dist/` como raíz del sitio y adapta los metadatos, el sitemap y el enlace de `robots.txt` a la URL configurada por Pages. El sitio estático se publica sin compilación.
 
 La dirección del proyecto es [anymuzzops.github.io/Rieysalta/](https://anymuzzops.github.io/Rieysalta/). Los enlaces y recursos usan rutas relativas para funcionar bajo `/Rieysalta/`.
+
+## Filtro por tamaño
+
+El catálogo clasifica por superficie de instalación, calculada como largo × ancho con las medidas de la ficha. Pequeño cubre hasta 12 m², mediano más de 12 y hasta 16 m², grande más de 16 y hasta 24 m², y muy grande más de 24 m². Las fichas muestran las dimensiones exactas cuando están disponibles. Los productos sin medidas aparecen como «Dimensiones por consultar» y quedan fuera de los filtros por tamaño específico.

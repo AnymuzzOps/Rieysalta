@@ -40,6 +40,21 @@ function action(text, handler, className = 'btn light') {
   return button;
 }
 
+const infoBar = document.querySelector('.info-bar');
+if (infoBar) {
+  const track = infoBar.querySelector('.info-track');
+  const copy = track.firstElementChild.cloneNode(true);
+  copy.setAttribute('aria-hidden', 'true');
+  track.append(copy);
+  infoBar.classList.add('can-scroll');
+  const pause = infoBar.querySelector('.info-toggle');
+  pause.hidden = false;
+  pause.addEventListener('click', () => {
+    const paused = infoBar.classList.toggle('is-paused');
+    pause.textContent = paused ? 'Reanudar' : 'Pausar';
+  });
+}
+
 function readSelection() {
   try { return JSON.parse(sessionStorage.getItem('rys-selection')) || {}; }
   catch { return {}; }
@@ -213,10 +228,11 @@ if (cart) {
 
 function announceAddition() {
   clearTimeout(noticeTimer);
-  const target = cart?.open ? cartItems : document.body;
+  const target = cart?.open ? cartItems : dialog?.open ? dialog : document.body;
   if (notice.parentElement !== target) target.append(notice);
-  notice.textContent = 'Juego agregado a tu cotización';
-  noticeTimer = setTimeout(() => { notice.textContent = ''; }, 2500);
+  notice.textContent = 'Juego agregado a tu cotización ✓';
+  notice.classList.add('is-visible');
+  noticeTimer = setTimeout(() => notice.classList.remove('is-visible'), 2300);
 }
 
 window.addEventListener('pageshow', event => {
@@ -248,8 +264,8 @@ function priceLabel(product, productCity) {
 
 function productFacts(product, productCity) {
   return [
-    ['Edad recomendada', product.age],
-    ['Largo × ancho × alto', product.size && formatSize(product.size)],
+    ['Edad recomendada', product.age || 'Edad por consultar'],
+    ['Largo × ancho × alto', product.size ? formatSize(product.size) : 'Dimensiones por consultar'],
     ['Modalidad', product.modes],
     ['Requisitos de instalación', product.requirements || 'Consultar detalles'],
     ['Precio', priceLabel(product, productCity)],
@@ -260,6 +276,7 @@ function productFacts(product, productCity) {
 function selectionButton(product, productCity) {
   const control = action('', () => {
     const products = selection[productCity];
+    const wasEmpty = Object.values(selection).every(items => items.size === 0);
     const added = !products.delete(product.id);
     if (added) products.add(product.id);
     city = productCity;
@@ -267,7 +284,7 @@ function selectionButton(product, productCity) {
     updateSelection();
     if (added) {
       cartCity.value = productCity;
-      openCart(control);
+      if (wasEmpty) openCart(control);
       announceAddition();
     }
   }, 'btn dark');
@@ -322,7 +339,11 @@ function productCard(product, productCity, selectable) {
     : node('div', { className:`product-art tone-${categories.indexOf(category) % 4}`, attrs:{ 'aria-hidden':'true' } }, node('span', { className:'product-mark', text:category.icon })));
   const title = node('h3', { text:product.name });
   const body = node('div', { className:'product-content' }, node('p', { className:'eyebrow', text:`${category.name} · ${cities[productCity]}` }), title);
-  if (product.age || product.size) body.append(node('p', { text:[product.age, product.size && formatSize(product.size)].filter(Boolean).join(' · ') }));
+  const facts = [
+    product.age || (!showcase && 'Edad por consultar'),
+    product.size ? formatSize(product.size) : !showcase && 'Dimensiones por consultar',
+  ].filter(Boolean);
+  if (facts.length) body.append(node('p', { text:facts.join(' · ') }));
   if (product.images?.length) {
     article.prepend(node('span', { className:'product-tag', text:category.name }));
   }
@@ -434,11 +455,33 @@ function normalize(text) {
   return text.toLocaleLowerCase('es-CL').normalize('NFD').replace(/\p{Diacritic}/gu, '');
 }
 
+function overlapsAge(age, filter) {
+  const range = age?.match(/^(\d+)\s+a\s+(\d+)\s+años$/);
+  if (!range) return false;
+  const [from, to] = filter.split(':').map(Number);
+  return Number(range[1]) <= to && Number(range[2]) >= from;
+}
+
+function footprintSize(dimensions) {
+  if (!dimensions) return '';
+  const [length, width] = dimensions;
+  const area = length * width;
+  if (!Number.isFinite(area) || length <= 0 || width <= 0) return '';
+  // Superficie en m², según largo × ancho.
+  if (area <= 12) return 'small';
+  if (area <= 16) return 'medium';
+  if (area <= 24) return 'large';
+  return 'extra-large';
+}
+
 if (catalog) {
   const cityFilter = catalog.querySelector('[name=city]');
   const categoryFilter = catalog.querySelector('[name=category]');
   const search = catalog.querySelector('[name=search]');
   const results = catalog.querySelector('[data-results]');
+  const ageFilter = catalog.querySelector('[name=age]');
+  const sizeFilter = catalog.querySelector('[name=size]');
+  const resultCount = catalog.querySelector('[data-result-count]');
   const cityNote = node('p', { className:'fine catalog-city-note', text:'Catálogo referencial de Santiago. Confirma disponibilidad y condiciones al cotizar.' });
   results.before(cityNote);
   cityFilter.value = city || (showcase ? 'pucon' : '');
@@ -451,12 +494,19 @@ if (catalog) {
     cityNote.hidden = browsingCity !== 'santiago';
     const category = categoryFilter.value;
     const term = normalize(search.value.trim());
+    const age = ageFilter?.value;
+    const size = sizeFilter?.value;
     const list = (inventory[browsingCity] ?? []).filter(product =>
       (!category || product.category === category) &&
+      (!age || overlapsAge(product.age, age)) &&
+      (!size || footprintSize(product.size) === size) &&
       normalize(`${product.name} ${product.description ?? ''} ${categoryById.get(product.category).name}`).includes(term));
     const visible = showcase
       ? (category || term ? list : [...list.filter(product => product.featured), ...list.filter(product => !product.featured)]).slice(0, 6)
       : list;
+    if (resultCount) {
+      resultCount.textContent = `${visible.length} ${visible.length === 1 ? 'resultado' : 'resultados'}`;
+    }
     results.replaceChildren(...visible.map(product => productCard(product, browsingCity, true)));
     if (!visible.length) {
       let title = 'Elige una ciudad para explorar';
@@ -466,7 +516,7 @@ if (catalog) {
         description = 'Cuéntanos lo que buscas y el equipo te orientará sobre las opciones disponibles.';
       } else if (browsingCity) {
         title = 'Sin resultados para esos filtros';
-        description = 'Prueba con otra categoría o cambia tu búsqueda.';
+        description = 'Ajusta los filtros o cambia tu búsqueda.';
       }
       results.append(node('div', { className:'empty' }, node('h3', { text:title }), node('p', { text:description })));
     }
@@ -481,6 +531,12 @@ if (catalog) {
   cityFilter.addEventListener('change', chooseCity);
   categoryFilter.addEventListener('change', render);
   search.addEventListener('input', render);
+  ageFilter?.addEventListener('change', render);
+  sizeFilter?.addEventListener('change', render);
+  catalog.querySelector('[data-clear-filters]')?.addEventListener('click', () => {
+    for (const field of [categoryFilter, search, ageFilter, sizeFilter]) field.value = '';
+    render();
+  });
   chooseCity();
 }
 

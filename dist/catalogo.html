@@ -22,6 +22,20 @@
 </head>
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
+<div class="info-bar" aria-label="Información de Ríe y Salta" role="region">
+  <div class="info-window" tabindex="0" aria-label="Mensajes de Ríe y Salta">
+    <div class="info-track">
+      <ul class="info-messages">
+        <li>📍 Santiago y Pucón</li>
+        <li>🎈 ¡Llevamos la diversión a tu evento!</li>
+        <li>🏰 Castillos, toboganes y juegos acuáticos</li>
+        <li>🌈 Pequeños saltos, recuerdos gigantes</li>
+        <li>📲 Cotiza tu próxima celebración por WhatsApp</li>
+      </ul>
+    </div>
+  </div>
+  <button class="info-toggle" type="button" hidden>Pausar</button>
+</div>
 <header class="header"><div class="wrap nav">
 <a class="brand" href="./" aria-label="Ríe y Salta Chile, inicio"><img src="assets/logo.webp" width="490" height="329" alt="Ríe y Salta Chile"></a>
 <button class="menu plain" type="button" aria-expanded="false" aria-controls="navigation">Menú</button>
@@ -39,7 +53,24 @@
     <label>Ciudad <select name="city"><option value="">Elige una ciudad</option><option value="santiago">Santiago</option><option value="pucon">Pucón</option></select></label>
     <label>Categoría <select name="category"></select></label>
     <label>Buscar <input name="search" type="search" placeholder="Ej. tobogán"></label>
+    <label>Edad recomendada <select name="age">
+      <option value="">Todas las edades</option>
+      <option value="0:3">0 a 3 años</option>
+      <option value="4:6">4 a 6 años</option>
+      <option value="7:9">7 a 9 años</option>
+      <option value="10:12">10 a 12 años</option>
+      <option value="13:Infinity">13 años o más</option>
+    </select></label>
+    <label>Tamaño del juego <select name="size">
+      <option value="">Todos los tamaños</option>
+      <option value="small">Pequeño</option>
+      <option value="medium">Mediano</option>
+      <option value="large">Grande</option>
+      <option value="extra-large">Muy grande</option>
+    </select></label>
+    <button class="btn light" type="button" data-clear-filters>Limpiar filtros</button>
   </div>
+  <p class="fine result-count" data-result-count role="status"></p>
   <div class="selection-bar"><p data-count role="status"></p><a class="btn dark" data-quote-link href="./#cotizar">Continuar a cotización</a></div>
   <div class="products" data-results></div>
   <noscript><p>Activa JavaScript para usar los filtros o <a href="https://wa.me/56945380771">consulta por WhatsApp</a>.</p></noscript>
