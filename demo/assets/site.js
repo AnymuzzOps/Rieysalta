@@ -539,7 +539,7 @@ if (form) {
     const name = String(data.get('name')).trim();
     const notes = String(data.get('notes')).trim();
     const message = [
-      'Fiesta Nube · Resumen de ejemplo',
+      'Saltapark · Resumen de ejemplo',
       `Ciudad: ${cities[eventCity]}`,
       `Juegos: ${products.map(product => product.name).join(', ') || 'Sin juegos seleccionados'}`,
       `Fecha: ${parts.reverse().join('/')}`,

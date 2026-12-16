@@ -431,5 +431,12 @@ dialog .quote-notice:empty{margin:0}
 }
 .brand .demo-logo{font:700 clamp(23px,3vw,38px)/.87 Fredoka,sans-serif;letter-spacing:-.04em;color:#6637c8;display:inline-block;transform:rotate(-5deg);text-align:center}
 .demo-logo b{color:#d42c72}
-.footer .demo-logo,.footer .demo-logo b{color:white}
+.demo-logo small{display:block;margin-top:.35em;font:800 max(10px,.37em)/1.15 "Nunito Sans",sans-serif;letter-spacing:.015em;color:var(--deep)}
+@media(max-width:620px){
+  .nav .demo-logo{font-size:clamp(20px,6vw,28px)}
+}
+@media(max-width:359px){
+  .nav .topcta .arrow{display:none}
+  .nav .cart-toggle{padding-inline:.25rem}
+}
 [data-quote-status]{white-space:pre-line;overflow-wrap:anywhere}

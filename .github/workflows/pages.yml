@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/configure-pages@v5
-      - name: Validar Fiesta Nube
+      - name: Validar Saltapark
         run: |
           diff -qr demo dist
           for file in index.html catalogo.html privacidad.html robots.txt \
@@ -26,7 +26,7 @@ jobs:
             assets/juego-{0..5}.webp; do
             test -s "dist/$file"
           done
-          grep -Fq 'Fiesta Nube' dist/index.html
+          grep -Fq '<title>Saltapark' dist/index.html
           grep -Fq 'data-catalog' dist/catalogo.html
           if grep -riE 'R[ií]e y Salta|rieysalta|rie-y-salta|wa\.me/' dist; then
             exit 1
@@ -70,7 +70,7 @@ jobs:
           }
 
           verify "" dist/index.html
-          grep -Fq 'Fiesta Nube' "$RUNNER_TEMP/public-file"
+          grep -Fq '<title>Saltapark' "$RUNNER_TEMP/public-file"
           if grep -Fiq 'Ríe y Salta' "$RUNNER_TEMP/public-file"; then
             exit 1
           fi
