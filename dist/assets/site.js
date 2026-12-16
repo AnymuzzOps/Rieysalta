@@ -1,7 +1,6 @@
-import { basicPackExtras, catalogPrice, categories, cities, commercialTerms, gallery, inventory, reviews } from './catalog.js';
+import { catalogPrice, categories, cities, commercialTerms, gallery, inventory, reviews } from './catalog.js';
 
 const query = new URLSearchParams(location.search);
-const whatsapp = 'https://wa.me/56945380771';
 const catalog = document.querySelector('[data-catalog]');
 const showcase = catalog?.hasAttribute('data-showcase');
 const form = document.querySelector('#quote-form');
@@ -50,7 +49,7 @@ if (infoBar) {
 }
 
 function readSelection() {
-  try { return JSON.parse(sessionStorage.getItem('rys-selection')) || {}; }
+  try { return JSON.parse(sessionStorage.getItem('demo-selection')) || {}; }
   catch { return {}; }
 }
 
@@ -65,7 +64,7 @@ let city = Object.hasOwn(cities, query.get('ciudad')) ? query.get('ciudad') :
   Object.hasOwn(cities, saved.city) ? saved.city : '';
 
 function persist() {
-  try { sessionStorage.setItem('rys-selection', JSON.stringify({ city, santiago: [...selection.santiago], pucon: [...selection.pucon] })); }
+  try { sessionStorage.setItem('demo-selection', JSON.stringify({ city, valle: [...selection.valle], bahia: [...selection.bahia] })); }
   catch { /* Selection remains available on this page. */ }
 }
 
@@ -327,8 +326,8 @@ function openDetail(product, productCity) {
   if (!product.images?.length) target.append(node('p', { className:'fine', text:'Fotografía pendiente' }));
   const terms = commercialTerms(product, productCity);
   if (terms.status) target.append(node('p', { className:'fine', text:terms.status }));
-  if (productCity === 'santiago') {
-    target.append(node('p', { className:'fine', text:'Confirma disponibilidad para Santiago al cotizar.' }));
+  if (productCity === 'valle') {
+    target.append(node('p', { className:'fine', text:'Confirma disponibilidad para Valle Azul al cotizar.' }));
   }
   if (product.description) target.append(node('p', { text:product.description }));
   const details = node('dl');
@@ -339,14 +338,6 @@ function openDetail(product, productCity) {
   if (product.includes?.length) {
     const items = product.includes.map(text => node('li', { text }));
     target.append(node('h3', { text:'Qué incluye' }), node('ul', {}, ...items));
-  }
-  if (product.id === 'casa-basico') {
-    const extras = basicPackExtras.map(extra => node('li', {
-      text:[extra.name, extra.description, priceLabel(extra)].filter(Boolean).join(' · '),
-    }));
-    target.append(node('h3', { text:'Adicionales del Pack Básico' }),
-      node('p', { className:'fine', text:'Consulta el IVA y la disponibilidad de los adicionales. Indica cuáles te interesan en los comentarios de tu cotización.' }),
-      node('ul', {}, ...extras));
   }
   target.append(selectionButton(product, productCity));
   dialog.showModal();
@@ -388,11 +379,11 @@ if (categoryGrid) {
   const primary = ['castillos', 'acuaticos', 'plaza', 'habilidad'];
   const more = document.querySelector('[data-category-more]');
   for (const category of categories.filter(({ id }) => !primary.includes(id))) {
-    more.append(node('a', { className:'category-link', text:`${category.name}`, attrs:{ href:`catalogo.html?ciudad=pucon&categoria=${category.id}` } }));
+    more.append(node('a', { className:'category-link', text:`${category.name}`, attrs:{ href:`catalogo.html?ciudad=bahia&categoria=${category.id}` } }));
   }
   for (const [index, id] of primary.entries()) {
     const category = categoryById.get(id);
-    const tile = node('a', { className:`category tone-${index}`, attrs:{ href:`catalogo.html?ciudad=pucon&categoria=${id}` } },
+    const tile = node('a', { className:`category tone-${index}`, attrs:{ href:`catalogo.html?ciudad=bahia&categoria=${id}` } },
       photo(category.photo, ''), node('span', {}, category.name, node('span', { className:'arrow', attrs:{ 'aria-hidden':'true' } })));
     categoryGrid.append(tile);
   }
@@ -400,47 +391,13 @@ if (categoryGrid) {
 
 const packs = document.querySelector('[data-packs]');
 if (packs) {
-  const promos = inventory.pucon.filter(product => product.promo);
-  const featured = promos.find(product => product.id === 'pack-delfin-lego');
-  const card = productCard(featured, 'pucon', true);
+  const promos = inventory.bahia.filter(product => product.promo);
+  const featured = promos.find(product => product.id === 'pack-0');
+  const card = productCard(featured, 'bahia', true);
   card.querySelector(':scope > img').replaceWith(node('div', { className:'pack-photos' },
-    ...featured.images.map((image, index) => photo(image, index === 0 ? 'Tobogán Delfín' : 'Tobogán Lego acuático'))));
+    ...featured.images.map((image, index) => photo(image, featured.includes[index]))));
   document.querySelector('[data-promo-feature]').append(card);
-  packs.append(...promos.filter(product => product !== featured).map(product => productCard(product, 'pucon', true)));
-}
-
-const heroVideo = document.querySelector('#hero-video[data-src]');
-if (heroVideo?.dataset.src) {
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const toggle = document.querySelector('.hero-play');
-  const poster = heroVideo.previousElementSibling;
-
-  heroVideo.muted = true;
-  heroVideo.loop = !motion.matches;
-  toggle.hidden = false;
-  toggle.addEventListener('click', () => {
-    if (!heroVideo.paused) {
-      heroVideo.pause();
-      return;
-    }
-    if (!heroVideo.hasAttribute('src')) heroVideo.src = heroVideo.dataset.src;
-    heroVideo.play().catch(() => {});
-  });
-  heroVideo.addEventListener('playing', () => {
-    heroVideo.hidden = false;
-    poster.classList.add('video-poster');
-    toggle.textContent = 'Pausar video';
-  });
-  heroVideo.addEventListener('pause', () => { toggle.textContent = 'Reproducir video'; });
-  heroVideo.addEventListener('error', () => {
-    poster.classList.remove('video-poster');
-    heroVideo.hidden = true;
-    toggle.hidden = true;
-  });
-  motion.addEventListener('change', event => {
-    heroVideo.loop = !event.matches;
-    if (event.matches) heroVideo.pause();
-  });
+  packs.append(...promos.filter(product => product !== featured).map(product => productCard(product, 'bahia', true)));
 }
 
 const galleryGrid = document.querySelector('[data-gallery]');
@@ -499,16 +456,16 @@ if (catalog) {
   const ageFilter = catalog.querySelector('[name=age]');
   const sizeFilter = catalog.querySelector('[name=size]');
   const resultCount = catalog.querySelector('[data-result-count]');
-  const cityNote = node('p', { className:'fine catalog-city-note', text:'Catálogo referencial de Santiago. Confirma disponibilidad y condiciones al cotizar.' });
+  const cityNote = node('p', { className:'fine catalog-city-note', text:'Catálogo referencial de Valle Azul. Confirma disponibilidad y condiciones al cotizar.' });
   results.before(cityNote);
-  cityFilter.value = city || (showcase ? 'pucon' : '');
+  cityFilter.value = city || (showcase ? 'bahia' : '');
   categoryFilter.append(node('option', { text:'Todas las categorías', attrs:{ value:'' } }));
   for (const category of categories) categoryFilter.append(node('option', { text:category.name, attrs:{ value:category.id } }));
   if (categoryById.has(query.get('categoria'))) categoryFilter.value = query.get('categoria');
 
   function render() {
     const browsingCity = cityFilter.value;
-    cityNote.hidden = browsingCity !== 'santiago';
+    cityNote.hidden = browsingCity !== 'valle';
     const category = categoryFilter.value;
     const term = normalize(search.value.trim());
     const age = ageFilter?.value;
@@ -565,7 +522,7 @@ if (form) {
   }
   form.elements.city.value = city;
   const date = form.elements.date;
-  const localDate = new Intl.DateTimeFormat('sv-SE', { timeZone:'America/Santiago' }).format();
+  const localDate = new Intl.DateTimeFormat('sv-SE', { year:'numeric',month:'2-digit',day:'2-digit' }).format();
   date.min = localDate;
   form.elements.city.addEventListener('change', () => { city = form.elements.city.value; updateSelection(); });
   form.elements.area.addEventListener('input', () => form.elements.area.setCustomValidity(''));
@@ -582,7 +539,7 @@ if (form) {
     const name = String(data.get('name')).trim();
     const notes = String(data.get('notes')).trim();
     const message = [
-      '¡Hola! Quiero cotizar un evento con Ríe y Salta Chile.',
+      '¡Hola! Quiero cotizar un evento con Fiesta Nube.',
       `Ciudad: ${cities[eventCity]}`,
       `Juegos: ${products.map(product => product.name).join(', ') || 'Quisiera recibir sugerencias'}`,
       `Fecha: ${parts.reverse().join('/')}`,
@@ -591,12 +548,10 @@ if (form) {
       name && `Nombre: ${name}`,
       notes && `Consultas: ${notes}`,
     ].filter(Boolean).join('\n');
-    const url = `${whatsapp}?text=${encodeURIComponent(message)}`;
     const status = form.querySelector('[data-quote-status]');
-    const link = node('a', { text:'Abrir WhatsApp', attrs:{ href:url, target:'_blank', rel:'noopener noreferrer' } });
-    status.replaceChildren('Revisa el mensaje en WhatsApp antes de enviarlo. ', link);
+    status.textContent = 'Simulación · Sin envío\n' + message;
     status.hidden = false;
-    link.click();
+    status.scrollIntoView({block:'nearest'});
   });
   updateSelection();
 }

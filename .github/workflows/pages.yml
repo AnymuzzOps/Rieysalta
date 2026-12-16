@@ -18,17 +18,19 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/configure-pages@v5
-        id: pages
-      - name: Preparar archivos estáticos
-        env:
-          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+      - name: Validar Fiesta Nube
         run: |
-          test -s dist/index.html
-          test -s dist/catalogo.html
-          test -d dist/assets
-          test -n "$PAGES_URL"
-          sed -i "s|https://rie-y-salta-chile.spunkydrive.chatgpt.site|${PAGES_URL%/}|g" \
-            dist/*.html dist/robots.txt dist/sitemap.xml
+          diff -qr demo dist
+          for file in index.html catalogo.html privacidad.html robots.txt \
+            assets/{site.css,site.js,catalog.js,icon.svg,fredoka.woff2,nunito-sans.woff2} \
+            assets/juego-{0..5}.webp; do
+            test -s "dist/$file"
+          done
+          grep -Fq 'Fiesta Nube' dist/index.html
+          grep -Fq 'data-catalog' dist/catalogo.html
+          if grep -riE 'R[ií]e y Salta|rieysalta|rie-y-salta|wa\.me/' dist; then
+            exit 1
+          fi
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
@@ -37,12 +39,14 @@ jobs:
     needs: artifact
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v5
       - uses: actions/deploy-pages@v4
         id: deployment
       - name: Verificar el sitio publicado
@@ -50,26 +54,28 @@ jobs:
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           base_url="${PAGES_URL%/}"
-          for attempt in {1..12}; do
-            if curl -fsSL "$base_url/" -o /tmp/rieysalta-home.html &&
-              grep -q 'id="quote-form"' /tmp/rieysalta-home.html; then
-              break
-            fi
-            if [ "$attempt" -eq 12 ]; then
-              echo "::error::La URL pública todavía no muestra la portada del sitio."
-              exit 1
-            fi
-            sleep 5
-          done
+          test -n "$base_url"
+          echo "Verificando $base_url/"
+          verify() {
+            local path="$1" expected="$2" result="$RUNNER_TEMP/public-file"
+            for attempt in {1..12}; do
+              if curl --max-time 20 -fsSL "$base_url/$path" -o "$result" &&
+                cmp -s "$expected" "$result"; then
+                return 0
+              fi
+              sleep 5
+            done
+            echo "::error::La respuesta pública no coincide con $expected"
+            return 1
+          }
 
-          curl -fsSL "$base_url/catalogo.html" -o /tmp/rieysalta-catalogo.html
-          grep -q 'data-catalog' /tmp/rieysalta-catalogo.html
-          grep -q 'href="catalogo.html"' /tmp/rieysalta-home.html
-          grep -q 'href="./"' /tmp/rieysalta-catalogo.html
-
-          for resource in privacidad.html sitemap.xml robots.txt \
-            assets/hero.webp assets/logo.webp assets/favicon.png assets/estrella.webp \
-            assets/site.css assets/site.js assets/catalog.js \
-            assets/fredoka.woff2 assets/nunito-sans.woff2; do
-            curl --retry 3 -fsSL "$base_url/$resource" -o /dev/null
+          verify "" dist/index.html
+          grep -Fq 'Fiesta Nube' "$RUNNER_TEMP/public-file"
+          if grep -Fiq 'Ríe y Salta' "$RUNNER_TEMP/public-file"; then
+            exit 1
+          fi
+          for file in dist/* dist/assets/*; do
+            if [ -f "$file" ]; then
+              verify "${file#dist/}" "$file"
+            fi
           done

@@ -422,3 +422,7 @@ dialog .quote-notice:empty{margin:0}
   .home #juegos,.home #cobertura{padding-block-end:2.25rem}
   .home #destacados .section,.home #preguntas .section{padding-block-start:2.25rem}
 }
+.brand .demo-logo{font:700 clamp(23px,3vw,38px)/.87 Fredoka,sans-serif;letter-spacing:-.04em;color:#6637c8;display:inline-block;transform:rotate(-5deg);text-align:center}
+.demo-logo b{color:#d42c72}
+.footer .demo-logo,.footer .demo-logo b{color:white}
+[data-quote-status]{white-space:pre-line;overflow-wrap:anywhere}
