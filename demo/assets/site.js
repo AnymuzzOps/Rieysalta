@@ -261,16 +261,16 @@ function priceLabel(price) {
 function productFacts(product, productCity, terms) {
   const price = catalogPrice(product, productCity);
   return [
-    ['Edad recomendada', product.age || 'Edad por consultar'],
+    ['Edad recomendada', product.age || 'Edad sin especificar'],
     ['Capacidad', product.capacity && `Hasta ${product.capacity} niños`],
-    ['Largo × ancho × alto', product.size ? formatSize(product.size) : 'Dimensiones por consultar'],
+    ['Largo × ancho × alto', product.size ? formatSize(product.size) : 'Medidas sin especificar'],
     ['Modalidad', product.modes],
-    ['Duración', product.duration || 'Consultar detalles'],
+    ['Duración', product.duration || 'Sin especificar'],
     ['Horario', terms.schedule],
-    ['Requisitos de instalación', product.requirements || 'Consultar detalles'],
+    ['Requisitos de instalación', product.requirements || 'Sin especificar'],
     [terms.status ? 'Tarifa publicada en el catálogo' : 'Precio', priceLabel(price)],
     ['Impuestos', price && !price.tax && 'IVA por consultar'],
-    ['Traslado', terms.transport || 'Consultar costo según sector o comuna'],
+    ['Traslado', terms.transport || 'No incluido en la simulación'],
     ['Condiciones', terms.terms],
     ['Abono de reserva indicado en el catálogo', terms.deposit],
   ].filter(([, value]) => value);
@@ -327,7 +327,7 @@ function openDetail(product, productCity) {
   const terms = commercialTerms(product, productCity);
   if (terms.status) target.append(node('p', { className:'fine', text:terms.status }));
   if (productCity === 'valle') {
-    target.append(node('p', { className:'fine', text:'Confirma disponibilidad para Valle Azul al cotizar.' }));
+    target.append(node('p', { className:'fine', text:'Ejemplo de juego en Valle Azul.' }));
   }
   if (product.description) target.append(node('p', { text:product.description }));
   const details = node('dl');
@@ -354,8 +354,8 @@ function productCard(product, productCity, selectable) {
   const title = node('h3', { text:product.name });
   const body = node('div', { className:'product-content' }, node('p', { className:'eyebrow', text:`${category.name} · ${cities[productCity]}` }), title);
   const facts = [
-    product.age || (!showcase && 'Edad por consultar'),
-    product.size ? formatSize(product.size) : !showcase && 'Dimensiones por consultar',
+    product.age || (!showcase && 'Edad sin especificar'),
+    product.size ? formatSize(product.size) : !showcase && 'Medidas sin especificar',
   ].filter(Boolean);
   if (facts.length) body.append(node('p', { text:facts.join(' · ') }));
   if (product.images?.length) {
@@ -456,7 +456,7 @@ if (catalog) {
   const ageFilter = catalog.querySelector('[name=age]');
   const sizeFilter = catalog.querySelector('[name=size]');
   const resultCount = catalog.querySelector('[data-result-count]');
-  const cityNote = node('p', { className:'fine catalog-city-note', text:'Catálogo referencial de Valle Azul. Confirma disponibilidad y condiciones al cotizar.' });
+  const cityNote = node('p', { className:'fine catalog-city-note', text:'Valle Azul es una ciudad ficticia de esta demostración.' });
   results.before(cityNote);
   cityFilter.value = city || (showcase ? 'bahia' : '');
   categoryFilter.append(node('option', { text:'Todas las categorías', attrs:{ value:'' } }));
@@ -484,10 +484,10 @@ if (catalog) {
     results.replaceChildren(...visible.map(product => productCard(product, browsingCity, true)));
     if (!visible.length) {
       let title = 'Elige una ciudad para explorar';
-      let description = 'Los juegos y condiciones pueden variar según el lugar de tu evento.';
+      let description = 'Cada ciudad de la demo tiene una selección distinta.';
       if (browsingCity && !inventory[browsingCity].length) {
         title = `Catálogo de ${cities[browsingCity]} en preparación`;
-        description = 'Cuéntanos lo que buscas y el equipo te orientará sobre las opciones disponibles.';
+        description = 'Prueba con otra ciudad de la demo.';
       } else if (browsingCity) {
         title = 'Sin resultados para esos filtros';
         description = 'Ajusta los filtros o cambia tu búsqueda.';
@@ -539,9 +539,9 @@ if (form) {
     const name = String(data.get('name')).trim();
     const notes = String(data.get('notes')).trim();
     const message = [
-      '¡Hola! Quiero cotizar un evento con Fiesta Nube.',
+      'Fiesta Nube · Resumen de ejemplo',
       `Ciudad: ${cities[eventCity]}`,
-      `Juegos: ${products.map(product => product.name).join(', ') || 'Quisiera recibir sugerencias'}`,
+      `Juegos: ${products.map(product => product.name).join(', ') || 'Sin juegos seleccionados'}`,
       `Fecha: ${parts.reverse().join('/')}`,
       `Horario: ${data.get('time')}`,
       `Sector o comuna: ${area}`,
