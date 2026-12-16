@@ -94,7 +94,8 @@ input,textarea,select{width:100%;min-width:0;min-height:46px;border:1px solid #8
 textarea{resize:vertical}
 .form-row,.filters{display:grid;gap:.75rem}
 #quote-form{min-width:0;grid-template-columns:minmax(0,1fr)}
-.form-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+.form-row{min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#quote-form label{grid-template-columns:minmax(0,1fr)}
 .form-row input{display:block;box-sizing:border-box;max-width:100%;min-width:0;margin:0}
 .form-row input::-webkit-date-and-time-value{text-align:start;min-height:1.2em}
 .filters{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -140,6 +141,9 @@ dialog dd{margin:0 0 .55rem}
 }
 @media(max-width:620px){
   .form-row{grid-template-columns:minmax(0,1fr)}
+  #quote-form :is(input,select,textarea){box-sizing:border-box;max-width:100%;font-size:max(1rem,16px)}
+  .form-row input:is([type=date],[type=time]){width:100%;min-inline-size:0;text-align:start}
+  .form-row input::-webkit-datetime-edit{min-width:0;padding:0}
   #quote-form input:is([type="date"],[type="time"]){
     -webkit-appearance:none;
     appearance:none;
@@ -365,6 +369,9 @@ dialog .quote-notice:empty{margin:0}
   [data-showcase] .products{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:620px){
+  .nav{flex-wrap:nowrap;gap:.35rem}
+  .nav .menu{padding-inline:.15rem}
+  .nav .topcta{padding-inline:.5rem;text-align:center}
   .nav-actions{gap:.35rem}
   .nav .brand img{height:clamp(2.35rem,11vw,3.4rem)}
   .nav .cart-toggle{padding:.45rem .55rem}

@@ -37,11 +37,11 @@
 <a class="brand" href="./" aria-label="Fiesta Nube, inicio"><span class="demo-logo">Fiesta<br><b>Nube</b></span></a>
 <button class="menu plain" type="button" aria-expanded="false" aria-controls="navigation">Menú</button>
 <nav id="navigation" aria-label="Principal"><a href="./">Inicio</a><a href="catalogo.html" aria-current="page">Juegos</a><a href="./#promociones">Promociones</a><a href="./#nosotros">Nosotros</a><a href="./#contacto">Contacto</a></nav>
-<div class="nav-actions"><button class="btn light cart-toggle" type="button" data-cart-toggle aria-haspopup="dialog" aria-controls="quote-cart" aria-label="Abrir carrito de cotización, 0 juegos" hidden>
+<div class="nav-actions"><button class="btn light cart-toggle" type="button" data-cart-toggle aria-haspopup="dialog" aria-controls="quote-cart" aria-label="Abrir carrito de ejemplo, 0 juegos" hidden>
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 8h14l1 13H4L5 8Zm4 2V6a3 3 0 0 1 6 0v4"/></svg>
   <span data-cart-count aria-hidden="true">0</span>
 </button>
-<a class="btn dark topcta" data-quote-link href="./#cotizar">Cotizar</a></div>
+<a class="btn dark topcta" data-quote-link href="./#cotizar">Simular cotización</a></div>
 </div></header>
 <main id="contenido">
 <section class="soft"><div class="wrap section"><p class="eyebrow">Fiesta Nube · Demo</p><h1>Catálogo de juegos</h1><p class="lede">Elige una ciudad ficticia para explorar los juegos y probar el carrito.</p></div></section>
@@ -68,26 +68,26 @@
     <button class="btn light" type="button" data-clear-filters>Limpiar filtros</button>
   </div>
   <p class="fine result-count" data-result-count role="status"></p>
-  <div class="selection-bar"><p data-count role="status"></p><a class="btn dark" data-quote-link href="./#cotizar">Continuar a cotización</a></div>
+  <div class="selection-bar"><p data-count role="status"></p><a class="btn dark" data-quote-link href="./#cotizar">Continuar simulación</a></div>
   <div class="products" data-results></div>
   <noscript><p>Activa JavaScript para usar los filtros.</p></noscript>
 </section>
 </main>
 <footer class="footer"><div class="wrap footer-grid"><div><a href="./" class="brand"><span class="demo-logo">Fiesta<br><b>Nube</b></span></a><p>Valle Azul y Bahía Sol.</p></div><div><h2>Explora</h2><a href="./#cobertura">Cobertura</a><a href="privacidad.html">Privacidad</a></div><div><h2>Demostración</h2><p>Marca, ciudades y tarifas ficticias. Imágenes generadas con IA.</p></div></div>
-<div class="wrap footer-bottom"><p class="footer-credit">Hecho por <strong>BCM</strong></p>
+<div class="wrap footer-bottom"><p class="footer-credit">Hecho por <a href="https://www.instagram.com/ia.bcm/" target="_blank" rel="noopener noreferrer"><strong>IA.BCM</strong></a></p>
 </div>
 </footer>
 <dialog id="details-dialog" aria-labelledby="detail-title"><button class="btn light close" type="button" data-close>Cerrar</button><div data-detail></div></dialog>
 <dialog id="quote-cart" class="cart" aria-labelledby="cart-title">
   <div class="cart-head">
-    <h2 id="cart-title">Tu cotización</h2>
+    <h2 id="cart-title">Tu selección de ejemplo</h2>
     <button class="btn light" type="button" data-cart-close autofocus>Cerrar</button>
   </div>
   <div class="cart-items" data-cart-items></div>
   <div class="cart-actions">
-    <label data-cart-city-field hidden>Ciudad para cotizar <select data-cart-city></select></label>
-    <button class="btn dark" type="button" data-cart-continue>Continuar cotización</button>
-    <button class="btn light" type="button" data-cart-clear>Vaciar cotización</button>
+    <label data-cart-city-field hidden>Ciudad de la simulación <select data-cart-city></select></label>
+    <button class="btn dark" type="button" data-cart-continue>Continuar simulación</button>
+    <button class="btn light" type="button" data-cart-clear>Vaciar selección</button>
   </div>
 </dialog>
 <p class="quote-notice" data-quote-notice role="status"></p>

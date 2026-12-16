@@ -114,7 +114,7 @@ function updateSelection(save = true) {
   list.replaceChildren();
   const products = selectedProducts(city);
   if (!products.length) {
-    list.append(node('p', { className:'fine', text:'Puedes cotizar sin elegir juegos o agregarlos desde el catálogo.' }));
+    list.append(node('p', { className:'fine', text:'Puedes simular una cotización sin elegir juegos o agregarlos desde el catálogo.' }));
     return;
   }
   const chips = node('ul', { className:'selection' });
@@ -135,9 +135,9 @@ function renderCart() {
   const groups = Object.keys(cities).filter(key => selection[key].size);
   const total = groups.reduce((sum, key) => sum + selection[key].size, 0);
   cartToggle.querySelector('[data-cart-count]').textContent = total;
-  cartToggle.setAttribute('aria-label', `Abrir carrito de cotización, ${total} ${total === 1 ? 'juego' : 'juegos'}`);
+  cartToggle.setAttribute('aria-label', `Abrir carrito de ejemplo, ${total} ${total === 1 ? 'juego' : 'juegos'}`);
   cartItems.replaceChildren();
-  if (!groups.length) cartItems.append(node('p', { text:'Tu cotización está vacía.' }));
+  if (!groups.length) cartItems.append(node('p', { text:'Tu selección de ejemplo está vacía.' }));
 
   for (const key of groups) {
     const rows = node('ul', { className:'cart-list' });
@@ -223,7 +223,7 @@ function announceAddition() {
   clearTimeout(noticeTimer);
   const target = cart?.open ? cartItems : dialog?.open ? dialog : document.body;
   if (notice.parentElement !== target) target.append(notice);
-  notice.textContent = 'Juego agregado a tu cotización ✓';
+  notice.textContent = 'Juego agregado a tu selección ✓';
   notice.classList.add('is-visible');
   noticeTimer = setTimeout(() => notice.classList.remove('is-visible'), 2300);
 }
@@ -299,7 +299,7 @@ function selectionButton(product, productCity) {
 
 function updateSelectionButton(button, id, productCity) {
   const active = selection[productCity].has(id);
-  button.textContent = active ? 'Quitar de cotización' : 'Agregar a cotización';
+  button.textContent = active ? 'Quitar de la selección' : 'Agregar a la selección';
   button.setAttribute('aria-pressed', String(active));
 }
 
@@ -313,7 +313,7 @@ function openDetail(product, productCity) {
     const changeImage = step => {
       index = (index + step + product.images.length) % product.images.length;
       image.src = `assets/${product.images[index]}.webp`;
-      image.alt = `${product.name}, fotografía ${index + 1}`;
+      image.alt = product.includes?.[index] || `${product.name}, fotografía ${index + 1}`;
       status.textContent = `Foto ${index + 1} de ${product.images.length}`;
     };
     target.append(image);
@@ -349,7 +349,7 @@ function productCard(product, productCity, selectable) {
   const category = categoryById.get(product.category);
   const article = node('article', { className:`product ${product.category === 'packs' ? 'pack-card' : ''}` });
   article.append(product.images?.length
-    ? photo(product.images[0], product.imageNote ? `Foto referencial de ${product.name}` : product.name)
+    ? photo(product.images[0], product.promo ? product.includes[0] : product.imageNote ? `Foto referencial de ${product.name}` : product.name)
     : node('div', { className:`product-art tone-${categories.indexOf(category) % 4}`, attrs:{ 'aria-hidden':'true' } }, node('span', { className:'product-mark', text:category.icon })));
   const title = node('h3', { text:product.name });
   const body = node('div', { className:'product-content' }, node('p', { className:'eyebrow', text:`${category.name} · ${cities[productCity]}` }), title);
