@@ -52,6 +52,23 @@
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="eyebrow hero-badge"><span aria-hidden="true">●</span> Demo · Saltapark</p>
+        <svg width="0" height="0" aria-hidden="true" focusable="false" class="title-filter">
+          <defs>
+            <filter id="puffy-title" color-interpolation-filters="sRGB">
+              <feGaussianBlur in="SourceAlpha" stdDeviation="1.5" result="soft"/>
+              <feOffset in="soft" dx="1" dy="2" result="offset"/>
+              <feComposite in="SourceAlpha" in2="offset" operator="out" result="rim"/>
+              <feFlood flood-color="white" flood-opacity=".42"/>
+              <feComposite in2="rim" operator="in" result="light"/>
+              <feOffset in="SourceGraphic" dy="1.2" result="depth"/>
+              <feMerge>
+                <feMergeNode in="depth"/>
+                <feMergeNode in="SourceGraphic"/>
+                <feMergeNode in="light"/>
+              </feMerge>
+            </filter>
+          </defs>
+        </svg>
         <h1>La diversión comienza aquí.</h1>
         <p class="lede">En Saltapark puedes combinar castillos, pistas de agua y circuitos para imaginar tu fiesta ideal.</p>
         <div class="actions"><a class="btn dark" href="catalogo.html">Explorar juegos <span class="arrow" aria-hidden="true"></span></a><a class="btn light" href="#cotizar">Simular cotización</a></div>
