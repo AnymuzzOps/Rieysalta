@@ -1,4 +1,4 @@
-name: Validar muestras de audio de Saltapark
+name: Prueba de sonido en Chromium y WebKit
 on:
   push:
     branches: [audio-saltapark]
@@ -8,11 +8,12 @@ jobs:
   audio:
     runs-on: ubuntu-latest
     steps:
-      - name: Comprobar las tres muestras MP3
-        run: |
-          curl -fsSL --max-filesize 200000 "https://cdn.creativeclaw.co/u/59d3ab8c/audio/e41a1afe-5d89-4490-833e-b64dfef86351.mp3" -o estallido.mp3
-          for f in *.mp3; do
-            file "$f"
-            sha256sum "$f"
-            echo "SAMPLE-$f-$(base64 -w0 "$f")-END"
-          done
+      - uses: actions/checkout@v5
+      - run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium webkit
+      - run: |
+          mkdir public
+          ln -s "$PWD/dist" public/Rieysalta
+          python -m http.server 8123 -d public &
+          python testaudio.py
