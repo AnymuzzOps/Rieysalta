@@ -1,8 +1,8 @@
 // Keep the files local. Loading bytes does not create an audio session.
 const cues = {
-  estallido: { volume: 0.43, gap: 0.045 },
-  roce: { volume: 0.13, gap: 0.21 },
-  inflado: { volume: 0.18, gap: 0.44 },
+  estallido: { volume: 0.105, gap: 0.14 },
+  roce: { volume: 0.066, gap: 0.32 },
+  inflado: { volume: 0.106, gap: 0.5 },
 };
 
 function load(name) {
@@ -76,14 +76,19 @@ export function balloonAudio(button, canvas) {
     const time = performance.now();
     const cue = cues[name];
     if (time - (last.get(name) ?? -Infinity) < cue.gap * 1000) return;
+    // Never queue a flurry of pops or restart a rubbing sound during a pop.
+    if (name === 'roce' && time - (last.get('estallido') ?? -Infinity) < 250) return;
+    const rapid = name === 'estallido' && time - (last.get(name) ?? -Infinity) < 350;
     last.set(name, time);
     const buffer = await samples.get(name);
     if (!buffer || token !== generation || performance.now() - time > 250) return;
-    if (context.state !== 'running' || active.size >= 5) return;
+    if (context.state !== 'running' || active.size >= 3) return;
     const source = context.createBufferSource();
     const gain = context.createGain();
     const rate = 0.94 + Math.random() * 0.12;
-    const level = cue.volume * (0.86 + Math.random() * 0.14);
+    // Soften overlapping cues and rapid chains without delaying the visual event.
+    const overlap = active.size || rapid ? 0.62 : 1;
+    const level = cue.volume * overlap * (0.89 + Math.random() * 0.11);
     const now = context.currentTime;
     source.buffer = buffer;
     source.playbackRate.value = rate;
@@ -95,13 +100,7 @@ export function balloonAudio(button, canvas) {
       source.disconnect();
       gain.disconnect();
     };
-    if (name === 'roce') {
-      // Vary the contact point and feather both ends of the short stroke.
-      gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(level, now + 0.024);
-      gain.gain.linearRampToValueAtTime(0, now + 0.2);
-      source.start(now, Math.random() * 0.54, 0.21 * rate);
-    } else source.start(now);
+    source.start(now);
   }
 
   return {
