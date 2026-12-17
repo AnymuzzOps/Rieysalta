@@ -1,0 +1,20 @@
+name: Validar muestras de audio de Saltapark
+on:
+  push:
+    branches: [audio-saltapark]
+permissions:
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar las tres muestras MP3
+        run: |
+          curl -fsSL --max-filesize 200000 'https://cdn.creativeclaw.co/u/59d3ab8c/audio/2fb12afb-82f9-448d-91eb-25138d3e9ba2.mp3' -o pop.mp3
+          curl -fsSL --max-filesize 200000 'https://cdn.creativeclaw.co/u/59d3ab8c/audio/41dec72b-9673-4ff0-922e-16e1385a9c0b.mp3' -o roce.mp3
+          curl -fsSL --max-filesize 200000 'https://cdn.creativeclaw.co/u/59d3ab8c/audio/ac843227-4f5a-4695-94c4-dd139b18af34.mp3' -o inflado.mp3
+          for f in *.mp3; do
+            file "$f"
+            sha256sum "$f"
+            echo "SAMPLE-$f-$(base64 -w0 "$f")-END"
+          done
