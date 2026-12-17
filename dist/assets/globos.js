@@ -1,3 +1,5 @@
+import { balloonAudio } from './sonidos.js';
+
 // Coordinates in the original 1731 × 909 artwork. Accents travel with their letter.
 const W = 1731,
   H = 909;
@@ -61,8 +63,8 @@ const images = Array.from({ length: pieces.length + 1 }, (_, i) => {
   return img;
 });
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
-let audio,
-  drag,
+const effects = balloonAudio(sound, canvas);
+let drag,
   lastTap,
   celebration = false,
   selected = 0;
@@ -74,36 +76,6 @@ const particles = [];
 
 function requestDraw() {
   if (visible && !document.hidden && !frame) frame = requestAnimationFrame(draw);
-}
-function toggleSound() {
-  if (sound.getAttribute('aria-pressed') === 'true') {
-    sound.setAttribute('aria-pressed', 'false');
-    sound.title = 'Activar sonido';
-    return;
-  }
-  try {
-    audio ??= new AudioContext();
-    audio.resume().catch(() => {
-      sound.setAttribute('aria-pressed', 'false');
-    });
-    sound.setAttribute('aria-pressed', 'true');
-    sound.title = 'Silenciar globos';
-  } catch {
-    sound.disabled = true;
-  }
-}
-function popSound() {
-  if (!audio || sound.getAttribute('aria-pressed') !== 'true') return;
-  const t = audio.currentTime,
-    tone = audio.createOscillator(),
-    gain = audio.createGain();
-  tone.frequency.setValueAtTime(690, t);
-  tone.frequency.exponentialRampToValueAtTime(72, t + 0.075);
-  gain.gain.setValueAtTime(0.12, t);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
-  tone.connect(gain).connect(audio.destination);
-  tone.start(t);
-  tone.stop(t + 0.11);
 }
 function burst(b, confetti = false) {
   if (reduced.matches) return;
@@ -127,7 +99,7 @@ function pop(b) {
   b.until = performance.now() + 3000;
   b.scale = 0;
   burst(b);
-  popSound();
+  effects.pop();
   if (bodies.every((other) => other.until)) {
     celebration = true;
     burst(b, true);
@@ -176,6 +148,7 @@ function integrate(dt, t) {
         nx = dx / d,
         ny = dy / d;
       const closing = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+      effects.contact(Math.abs(closing) + Math.abs((a.vx - b.vx) * ny - (a.vy - b.vy) * nx));
       const impulse = Math.max(0, (1 - d) * Math.min(rx, ry) * 115 + closing * 6) * dt;
       a.vx -= nx * impulse;
       a.vy -= ny * impulse;
@@ -204,6 +177,7 @@ function draw(now) {
     }
     const elapsed = (now - b.until) / 1000;
     if (!b.scale) {
+      if (elapsed < 0.15) effects.inflate();
       b.x = b.cx;
       b.y = b.cy + (reduced.matches ? 0 : 60);
       b.vx = b.vy = b.angle = 0;
@@ -324,6 +298,7 @@ function move(e) {
     if (e.pointerType === 'mouse' && !reduced.matches) {
       const b = hit(p);
       if (b) {
+        effects.push();
         b.vx += clamp(e.movementX * 2, -40, 40);
         b.vy += clamp(e.movementY * 2, -40, 40);
       }
@@ -333,6 +308,7 @@ function move(e) {
   if (e.pointerId !== drag.id) return;
   if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 5) drag.moving = true;
   if (!drag.moving) return;
+  effects.rub();
   drag.x = p.x + drag.ox;
   drag.y = p.y + drag.oy;
   if (reduced.matches) {
@@ -409,7 +385,6 @@ function start() {
     );
     requestDraw();
   });
-  sound.addEventListener('click', toggleSound);
   reduced.addEventListener('change', resetMotion);
   document.addEventListener('visibilitychange', requestDraw);
   const hint = stage.querySelector('.tap-hint');
@@ -425,6 +400,7 @@ function start() {
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
+    if (!visible) effects.silence();
     requestDraw();
   }).observe(root);
 }
