@@ -3,30 +3,30 @@ const W = 1731,
   H = 909;
 const letters = 'Ladiversióncomienzaaquí';
 const pieces = [
-  // crop origin, center of mass, horizontal and vertical collision radii
-  [0, 43, 110, 224, 102, 137],
-  [206, 64, 322, 231, 98, 113],
-  [420, 17, 533, 202, 100, 128],
-  [627, 30, 674, 193, 41, 140],
-  [698, 27, 786, 219, 77, 104],
-  [848, 96, 941, 224, 79, 103],
-  [1011, 54, 1081, 216, 55, 99],
-  [1106, 95, 1199, 230, 73, 101],
-  [1238, 13, 1306, 189, 43, 137],
-  [1346, 0, 1442, 208, 88, 130],
-  [1519, 17, 1620, 236, 91, 107],
-  [37, 284, 220, 488, 100, 117],
-  [321, 343, 427, 477, 99, 114],
-  [522, 338, 668, 464, 132, 107],
-  [791, 283, 850, 438, 44, 134],
-  [888, 337, 978, 471, 82, 108],
-  [1057, 340, 1161, 470, 89, 108],
-  [1244, 344, 1340, 473, 89, 112],
-  [1420, 351, 1530, 486, 98, 112],
-  [370, 580, 491, 732, 113, 127],
-  [598, 580, 722, 736, 112, 140],
-  [835, 580, 951, 722, 108, 124],
-  [1054, 513, 1123, 706, 57, 146],
+  // Origin, center of mass, collision radii and display dimensions.
+  [2, 52, 104, 224, 102, 137, 205, 300],
+  [187, 118, 287, 231, 98, 113, 200, 233],
+  [437, 44, 536, 202, 100, 128, 198, 308],
+  [618, 39, 669, 193, 41, 140, 102, 313],
+  [703, 119, 787, 219, 77, 104, 169, 233],
+  [854, 114, 945, 224, 79, 103, 182, 237],
+  [1013, 117, 1083, 216, 55, 99, 141, 234],
+  [1136, 115, 1220, 230, 73, 101, 169, 236],
+  [1285, 38, 1334, 189, 43, 137, 98, 314],
+  [1365, 31, 1457, 208, 88, 130, 185, 321],
+  [1531, 119, 1629, 236, 91, 107, 196, 233],
+  [106, 346, 220, 488, 100, 117, 228, 252],
+  [311, 346, 427, 477, 99, 114, 233, 251],
+  [523, 346, 668, 464, 132, 107, 291, 252],
+  [798, 286, 854, 438, 44, 134, 112, 312],
+  [890, 346, 995, 471, 82, 108, 211, 251],
+  [1078, 347, 1180, 470, 89, 108, 205, 250],
+  [1257, 347, 1360, 473, 89, 112, 207, 250],
+  [1436, 346, 1547, 486, 98, 112, 222, 251],
+  [367, 591, 491, 732, 113, 127, 249, 270],
+  [596, 588, 722, 736, 112, 140, 252, 319],
+  [828, 590, 951, 722, 108, 124, 246, 271],
+  [1048, 512, 1120, 706, 57, 146, 144, 350],
 ];
 const root = document.querySelector('.helium');
 const stage = root.querySelector('.helium-stage');
@@ -36,10 +36,12 @@ const threads = stage.querySelector('path');
 const sound = stage.querySelector('button');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const colors = ['#08bafb', '#fc2286', '#ffc600'];
-const bodies = pieces.map(([left, top, cx, cy, rx, ry], i) => ({
+const bodies = pieces.map(([left, top, cx, cy, rx, ry, width, height], i) => ({
   i,
   left,
   top,
+  width,
+  height,
   cx,
   cy,
   rx,
@@ -240,7 +242,7 @@ function draw(now) {
     ctx.translate(b.x, b.y);
     ctx.rotate(b.angle);
     ctx.scale(b.scale, b.scale);
-    ctx.drawImage(images[b.i], b.left - b.cx, b.top - b.cy);
+    ctx.drawImage(images[b.i], b.left - b.cx, b.top - b.cy, b.width, b.height);
     if (b.i === selected && canvas.matches(':focus-visible')) {
       ctx.strokeStyle = '#163c36';
       ctx.lineWidth = 6;
@@ -410,6 +412,12 @@ function start() {
   sound.addEventListener('click', toggleSound);
   reduced.addEventListener('change', resetMotion);
   document.addEventListener('visibilitychange', requestDraw);
+  const hint = stage.querySelector('.tap-hint');
+  const dismiss = () => hint.classList.add('dismissed');
+  stage.addEventListener('pointerdown', dismiss, { once: true, capture: true });
+  stage.addEventListener('keydown', dismiss, { once: true, capture: true });
+  stage.addEventListener('click', dismiss, { once: true });
+  setTimeout(dismiss, reduced.matches ? 6000 : 5550);
   stage.hidden = false;
   visible = true;
   resize();
