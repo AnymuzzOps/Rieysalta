@@ -451,14 +451,38 @@ dialog .quote-notice:empty{margin:0}
   font-family:"Cherry Bomb One",var(--display);
   font-weight:400;
   letter-spacing:.005em;
-  max-width:5.25em;
+  position:relative;
+  max-width:none;
   color:transparent;
 }
-@media(min-width:621px) and (max-width:850px){.hero h1{max-width:8em}}
-.cloud-defs{position:absolute}
-.hero h1 span{position:relative}
-.hero h1 svg{position:absolute;left:0;top:50%;transform:translateY(-50%);width:100%;height:.98em;overflow:visible}
+
+
+/* El texto conserva el espacio original del título. */
+.foil-text{display:block;max-width:5.25em}
+.foil{position:absolute;inset:0 auto 0 0;width:min(100%,6.45em);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.foil-defs{position:absolute}
+.balloon{display:block;width:100%;height:32%;overflow:visible;filter:drop-shadow(0 .035em .025em rgb(29 81 124 / 20%))}
+.balloon:nth-of-type(3){width:84%;height:31%}
+.balloon:last-child{width:53%;height:35%}
+@media(min-width:1500px){
+  .foil{justify-content:space-evenly}
+  .balloon{max-height:5.6rem}
+  .balloon:last-child{max-height:6.25rem}
+}
+@media(min-width:621px) and (max-width:850px){
+  .foil-text{max-width:8em}
+  .foil{width:min(100%,10em);flex-flow:row wrap;justify-content:start;gap:0 3%}
+  .foil .balloon{width:72%;height:49%}
+  .foil .balloon:nth-of-type(3){width:58%}
+  .foil .balloon:last-child{width:36%}
+}
+@media(prefers-reduced-motion:no-preference){
+  .balloon{animation:foil-float 4.6s ease-in-out infinite alternate}
+  .balloon:nth-of-type(3){animation-delay:-3s}
+  .balloon:last-child{animation-delay:-5s}
+}
+@keyframes foil-float{from{transform:translateY(-.035em)}to{transform:translateY(.035em)}}
 @media(forced-colors:active),print{
   .hero h1{color:var(--deep)}
-  .hero h1 svg{display:none}
+  .foil{display:none}
 }
