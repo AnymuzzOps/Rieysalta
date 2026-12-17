@@ -441,48 +441,15 @@ dialog .quote-notice:empty{margin:0}
 }
 [data-quote-status]{white-space:pre-line;overflow-wrap:anywhere}
 
-@font-face{
-  font-family:"Cherry Bomb One";
-  size-adjust:91%;
-  src:url("cherry-bomb-one.woff2") format("woff2");
-  font-display:swap;
+.hero h1{position:relative;max-width:28rem}
+.hero h1 img{width:100%;height:auto}
+@media screen and (forced-colors:none){
+  .hero h1 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
-.hero h1{
-  font-family:"Cherry Bomb One",var(--display);
-  font-weight:400;
-  letter-spacing:.005em;
-  position:relative;
-  max-width:none;
-  color:transparent;
-}
-
-
-/* El texto conserva el espacio original del título. */
-.foil-text{display:block;max-width:5.25em}
-.foil{position:absolute;inset:0 auto 0 0;width:min(100%,6.45em);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
-.foil-defs{position:absolute}
-.balloon{display:block;width:100%;height:32%;overflow:visible;filter:drop-shadow(0 .035em .025em rgb(29 81 124 / 20%))}
-.balloon:nth-of-type(3){width:84%;height:31%}
-.balloon:last-child{width:53%;height:35%}
-@media(min-width:1500px){
-  .foil{justify-content:space-evenly}
-  .balloon{max-height:5.6rem}
-  .balloon:last-child{max-height:6.25rem}
-}
-@media(min-width:621px) and (max-width:850px){
-  .foil-text{max-width:8em}
-  .foil{width:min(100%,10em);flex-flow:row wrap;justify-content:start;gap:0 3%}
-  .foil .balloon{width:72%;height:49%}
-  .foil .balloon:nth-of-type(3){width:58%}
-  .foil .balloon:last-child{width:36%}
-}
-@media(prefers-reduced-motion:no-preference){
-  .balloon{animation:foil-float 4.6s ease-in-out infinite alternate}
-  .balloon:nth-of-type(3){animation-delay:-3s}
-  .balloon:last-child{animation-delay:-5s}
-}
-@keyframes foil-float{from{transform:translateY(-.035em)}to{transform:translateY(.035em)}}
 @media(forced-colors:active),print{
-  .hero h1{color:var(--deep)}
-  .foil{display:none}
+  .hero h1 img{display:none}
 }
+@media screen and (prefers-reduced-motion:no-preference){
+  .hero h1 img{animation:foil-float 4.6s ease-in-out infinite alternate}
+}
+@keyframes foil-float{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
