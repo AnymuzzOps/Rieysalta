@@ -1,12 +1,12 @@
 // Keep the files local. Loading bytes does not create an audio session.
 const cues = {
-  estallido: { volume: 0.105, gap: 0.14 },
-  roce: { volume: 0.066, gap: 0.32 },
-  inflado: { volume: 0.106, gap: 0.5 },
+  estallido: { volume: 0.068, gap: 0.18 },
+  roce: { volume: 0.049, gap: 0.39 },
+  inflado: { volume: 0.075, gap: 0.6 },
 };
 
 function load(name) {
-  return fetch(new URL('./' + name + '.mp3', import.meta.url))
+  return fetch(new URL('./' + name + '.mp3?v=burbuja2', import.meta.url))
     .then(response => {
       if (!response.ok) throw new Error(name);
       return response.arrayBuffer();
@@ -82,12 +82,12 @@ export function balloonAudio(button, canvas) {
     last.set(name, time);
     const buffer = await samples.get(name);
     if (!buffer || token !== generation || performance.now() - time > 250) return;
-    if (context.state !== 'running' || active.size >= 3) return;
+    if (context.state !== 'running' || active.size >= 2) return;
     const source = context.createBufferSource();
     const gain = context.createGain();
-    const rate = 0.94 + Math.random() * 0.12;
+    const rate = 0.96 + Math.random() * 0.08;
     // Soften overlapping cues and rapid chains without delaying the visual event.
-    const overlap = active.size || rapid ? 0.62 : 1;
+    const overlap = active.size || rapid ? 0.52 : 1;
     const level = cue.volume * overlap * (0.89 + Math.random() * 0.11);
     const now = context.currentTime;
     source.buffer = buffer;
