@@ -453,8 +453,10 @@ dialog .quote-notice:empty{margin:0}
 .helium-stage,.helium-stage>svg,.helium-stage canvas{position:absolute;inset:0;width:100%;height:100%}
 .helium-stage{container-type:inline-size}
 .helium-stage>svg{overflow:visible;pointer-events:none}
-.helium-stage canvas{touch-action:pan-y pinch-zoom;user-select:none;-webkit-touch-callout:none;cursor:grab}
-.helium-stage canvas:active{cursor:grabbing}
+.helium-stage canvas{user-select:none;pointer-events:none}
+.helium-targets{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.helium-targets>div{position:absolute;top:0;left:0;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-touch-callout:none}
+.helium-targets>div:active{cursor:grabbing}
 .helium-stage button{position:absolute;bottom:0;right:0;display:grid;place-items:center;width:34px;height:34px;padding:6px;background:#ffffffdc;color:var(--deep);border:1px solid #24554433;border-radius:50%}
 .helium-stage button svg{width:19px;height:19px}
 .helium-stage [aria-pressed=false] .on,.helium-stage [aria-pressed=true] .off{display:none}
@@ -483,17 +485,10 @@ dialog .quote-notice:empty{margin:0}
   transform:rotate(-12deg);
 }
 @media(prefers-reduced-motion:no-preference){
-  .tap-hand{animation:helium-tap 1.55s ease-in-out infinite}
-  .tap-rings{transform-origin:26px 17px;animation:helium-wave 1.55s ease-out infinite}
-  @keyframes helium-tap{
-    0%,55%,100%{transform:translateY(7px)}
-    20%,40%{transform:translateY(0)}
-    30%{transform:translateY(4px)}
-  }
-  @keyframes helium-wave{
-    0%,17%{transform:scale(.48);opacity:0}
-    21%{opacity:1}
-    59%,100%{transform:scale(1.55);opacity:0}
-  }
+  .tap-hint svg{left:0;bottom:auto;top:0;transform-origin:38.24% 21.25%}
+  .tap-hint{height:100%;display:flex;align-items:flex-end}
+  .tap-hint span{width:100%}
+  .tap-rings{transform-origin:26px 17px;opacity:0}
+  .tap-hint.dismissed{transition-duration:.18s}
 }
 @media(prefers-reduced-motion:reduce){.tap-hint{transition:none}}
