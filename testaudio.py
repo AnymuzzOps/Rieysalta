@@ -22,7 +22,7 @@ with sync_playwright() as p:
   def click():btn.tap() if device else btn.click()
   def events():return t.evaluate('events')
   r=canvas.bounding_box()
-  x,y=r['x']+r['width']*.065,r['y']+r['height']*.22
+  x,y=r['x']+r['width']*.04,r['y']+r['height']*.22
   def twice():
    if device:t.touchscreen.tap(x,y);t.touchscreen.tap(x,y)
    else:t.mouse.dblclick(x,y)
@@ -31,10 +31,10 @@ with sync_playwright() as p:
   t.wait_for_timeout(600)
   assert not events()
   twice()
-  t.wait_for_timeout(3220)
+  t.wait_for_timeout(3120)
   print(engine,device,events(),errors,flush=True)
-  assert any(.4<d<.52 for d,_,_ in events())
-  assert any(.6<d<.71 for d,_,_ in events())
+  assert any(.15<d<.24 for d,_,_ in events())
+  assert any(.275<d<.37 for d,_,_ in events())
   click()
   assert t.evaluate('stops')>0
   t.wait_for_timeout(620)
@@ -43,13 +43,14 @@ with sync_playwright() as p:
    cd=t.context.new_cdp_session(t)
    def touch(name,x,y):cd.send('Input.dispatchTouchEvent',{'type':'touch'+name,'touchPoints':[] if name=='End' else [{'x':x,'y':y}]})
    touch('Start',x,y)
-   for i in range(10):touch('Move',x+i*10,y+2)
+   for i in range(10):touch('Move',x+2,y-i*10)
    touch('End',x,y)
+   assert t.evaluate('scrollY')==0
   else:
    t.mouse.move(x,y);t.mouse.down();t.mouse.move(x+100,y+30,steps=10);t.mouse.up()
   t.wait_for_timeout(750)
   print('drag',events(),flush=True)
-  assert any(d>.8 for d,_,_ in events())
+  assert any(.12<d<.20 for d,_,_ in events())
   assert all(state=='running' for _,state,_ in events())
   click()
   n=len(events())

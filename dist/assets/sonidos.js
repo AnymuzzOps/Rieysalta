@@ -1,12 +1,12 @@
 // Keep the files local. Loading bytes does not create an audio session.
 const cues = {
-  estallido: { volume: 0.43, gap: 0.045 },
-  roce: { volume: 0.13, gap: 0.21 },
-  inflado: { volume: 0.18, gap: 0.44 },
+  estallido: { volume: 0.068, gap: 0.18 },
+  roce: { volume: 0.049, gap: 0.45 },
+  inflado: { volume: 0.059, gap: 0.6 },
 };
 
 function load(name) {
-  return fetch(new URL('./' + name + '.mp3', import.meta.url))
+  return fetch(new URL('./' + name + '.mp3?v=kawaii3', import.meta.url))
     .then(response => {
       if (!response.ok) throw new Error(name);
       return response.arrayBuffer();
@@ -14,7 +14,7 @@ function load(name) {
     .catch(() => null);
 }
 
-export function balloonAudio(button, canvas) {
+export function balloonAudio(button, stage) {
   const samples = new Map(Object.keys(cues).map(name => [name, load(name)]));
   const active = new Set();
   const last = new Map();
@@ -64,7 +64,7 @@ export function balloonAudio(button, canvas) {
     }
   });
   for (const type of ['pointerdown', 'touchend', 'keydown']) {
-    canvas.addEventListener(type, resume, { passive: true });
+    stage.addEventListener(type, resume, { passive: true });
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) silence();
@@ -76,14 +76,19 @@ export function balloonAudio(button, canvas) {
     const time = performance.now();
     const cue = cues[name];
     if (time - (last.get(name) ?? -Infinity) < cue.gap * 1000) return;
+    // Never queue a flurry of pops or restart a rubbing sound during a pop.
+    if (name === 'roce' && time - (last.get('estallido') ?? -Infinity) < 250) return;
+    const rapid = name === 'estallido' && time - (last.get(name) ?? -Infinity) < 350;
     last.set(name, time);
     const buffer = await samples.get(name);
     if (!buffer || token !== generation || performance.now() - time > 250) return;
-    if (context.state !== 'running' || active.size >= 5) return;
+    if (context.state !== 'running' || active.size >= 2) return;
     const source = context.createBufferSource();
     const gain = context.createGain();
-    const rate = 0.94 + Math.random() * 0.12;
-    const level = cue.volume * (0.86 + Math.random() * 0.14);
+    const rate = name === 'roce' ? 0.92 + Math.random() * 0.16 : 0.96 + Math.random() * 0.08;
+    // Soften overlapping cues and rapid chains without delaying the visual event.
+    const overlap = active.size || rapid ? 0.52 : 1;
+    const level = cue.volume * overlap * (0.89 + Math.random() * 0.11);
     const now = context.currentTime;
     source.buffer = buffer;
     source.playbackRate.value = rate;
@@ -95,13 +100,7 @@ export function balloonAudio(button, canvas) {
       source.disconnect();
       gain.disconnect();
     };
-    if (name === 'roce') {
-      // Vary the contact point and feather both ends of the short stroke.
-      gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(level, now + 0.024);
-      gain.gain.linearRampToValueAtTime(0, now + 0.2);
-      source.start(now, Math.random() * 0.54, 0.21 * rate);
-    } else source.start(now);
+    source.start(now);
   }
 
   return {

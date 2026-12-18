@@ -63,7 +63,7 @@ const images = Array.from({ length: pieces.length + 1 }, (_, i) => {
   return img;
 });
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
-const effects = balloonAudio(sound, canvas);
+const effects = balloonAudio(sound, stage);
 let drag,
   lastTap,
   celebration = false,
@@ -73,6 +73,111 @@ let visible = false,
   last = 0,
   wakeTimer;
 const particles = [];
+
+// The browser chooses pan/zoom before pointerdown. Only the moving opaque
+// silhouettes opt out, leaving the spaces and letter counters scrollable.
+const outlines = [
+  'M77 8L112 13L128 27L136 43L139 80L132 186L176 191L187 199L198 219L200 239L190 267L162 286L135 291L85 293L44 277L21 250L9 210L8 133L20 65L40 30L60 14Z',
+  'M91 6L131 11L166 35L185 67L194 113L195 172L184 208L158 225L138 224L119 209L102 221L83 227L63 227L37 218L13 193L6 170L11 131L32 106L15 83L14 64L19 49L36 28L51 18ZM103 142L92 146L91 151L95 152L106 146Z',
+  'M151 6L164 8L180 20L191 49L191 262L177 287L161 296L142 295L125 283L111 295L92 301L61 297L35 282L14 251L6 221L6 186L12 158L23 133L48 104L77 90L111 91L109 61L114 32L132 11ZM101 185L93 191L92 203L97 211L104 212L112 206L113 193L110 187Z',
+  'M43 8L61 8L76 14L88 27L97 53L90 89L76 104L86 116L92 135L93 263L80 294L58 306L41 306L24 296L14 282L8 252L9 143L15 120L25 106L9 82L7 50L18 25Z',
+  'M37 7L55 9L67 19L78 40L85 78L95 35L110 13L123 7L139 8L159 26L164 42L163 70L136 159L119 202L100 223L75 226L51 206L25 142L6 70L10 31L23 14Z',
+  'M87 6L116 8L143 22L161 42L174 79L173 108L167 123L156 134L176 155L178 178L174 192L149 219L113 231L85 232L44 214L21 188L5 139L10 82L27 45L55 18Z',
+  'M35 7L54 8L71 24L90 8L113 8L126 17L135 33L135 80L126 102L110 114L89 116L86 193L76 216L54 228L27 221L12 197L5 45L14 21Z',
+  'M88 6L131 15L155 41L156 72L138 93L160 120L165 164L153 197L137 215L110 228L83 231L49 224L28 212L8 186L5 160L12 142L24 131L38 127L27 115L19 91L19 71L26 47L53 17Z',
+  'M43 7L58 7L72 13L88 34L93 52L91 82L77 106L91 139L91 268L79 296L58 308L39 306L24 295L15 279L11 256L12 142L24 109L9 87L6 54L18 23L32 10Z',
+  'M117 7L137 10L152 28L154 47L150 65L141 80L118 102L143 114L165 140L178 178L180 214L171 256L157 282L133 304L100 315L60 308L41 296L26 279L8 236L6 193L16 153L26 135L42 117L63 105L58 77L68 54L94 21ZM94 192L87 195L84 205L87 215L95 218L103 214L105 202L101 194Z',
+  'M47 7L68 11L81 24L108 8L139 9L156 17L169 30L184 58L191 100L192 155L190 186L182 207L160 225L134 225L112 206L105 177L104 120L98 116L94 188L80 216L62 226L40 226L21 214L11 195L7 50L18 24Z',
+  'M114 7L154 8L176 15L198 29L217 55L219 87L211 104L200 114L175 123L133 116L124 121L121 129L123 139L131 144L171 129L197 133L211 144L221 162L222 184L213 207L205 215L192 227L162 241L131 246L95 244L48 222L30 204L16 180L8 153L7 120L22 70L37 49L65 25L91 12Z',
+  'M109 7L146 10L186 31L214 65L228 115L224 165L211 196L199 212L161 239L124 246L83 242L43 220L28 203L13 175L5 134L12 86L33 47L64 21ZM115 119L107 125L106 138L112 145L122 146L131 138L131 127L127 121Z',
+  'M125 7L149 11L170 26L184 14L206 7L242 14L257 24L272 44L285 89L286 189L280 217L271 231L253 244L225 245L207 234L193 206L179 235L166 244L149 246L134 244L117 232L108 215L104 184L96 223L81 240L64 246L43 245L27 237L14 221L7 198L6 66L17 31L29 18L49 9L67 9L91 23L102 13ZM105 131L103 165Z',
+  'M51 7L83 14L102 35L107 54L103 85L87 105L100 120L106 142L105 267L96 286L84 298L63 306L41 304L27 296L12 277L7 254L8 142L15 119L26 108L10 88L7 53L20 24Z',
+  'M109 6L144 10L177 28L199 58L207 91L202 120L183 142L197 154L204 169L205 189L198 209L165 236L126 245L88 243L49 226L22 196L6 146L11 89L31 48L65 19Z',
+  'M124 7L158 15L173 27L189 53L199 105L199 195L193 217L179 236L162 244L137 242L120 229L111 212L106 127L101 128L100 158L98 206L87 230L75 240L59 245L44 244L26 235L9 200L6 58L15 32L34 14L58 10L87 26L97 16Z',
+  'M86 6L161 12L182 27L190 44L187 81L145 144L169 143L187 151L201 174L199 209L187 228L171 238L121 244L63 245L32 240L15 226L6 204L6 185L13 163L55 113L30 107L15 92L8 66L12 41L35 15Z',
+  'M102 6L145 11L182 33L205 67L217 128L217 195L204 228L192 239L172 246L149 243L131 227L113 238L75 246L43 237L13 207L6 180L12 142L26 120L40 109L28 99L20 79L28 45L55 20L78 10ZM113 155L104 157L100 161L104 164L111 163L117 157Z',
+  'M118 6L146 7L178 16L201 30L220 51L237 96L243 184L241 223L220 253L186 263L166 258L148 243L120 259L77 264L47 256L31 246L15 227L6 197L8 169L16 149L29 131L45 120L27 106L20 89L20 71L29 49L46 32L69 18ZM127 166L116 170L115 174L121 175L132 169L133 166Z',
+  'M100 7L142 13L160 26L183 10L209 10L223 16L235 28L244 47L244 270L232 294L208 311L179 313L165 308L146 293L139 280L136 235L117 243L94 244L57 232L29 205L10 163L7 113L21 63L53 25L75 13ZM120 110L112 116L110 130L116 139L128 141L137 132L137 118L128 110Z',
+  'M55 7L85 10L104 25L110 36L116 64L116 145L120 153L127 152L130 146L131 63L143 27L157 14L176 7L199 8L223 21L239 55L238 174L233 200L221 228L202 250L183 261L150 265L124 255L109 263L85 265L61 259L41 246L22 222L9 184L8 65L13 43L23 25L36 14Z',
+  'M88 8L105 8L120 14L130 23L137 39L137 57L130 74L98 102L117 113L132 137L136 249L135 288L128 312L106 336L80 343L58 343L36 335L22 323L10 302L7 156L13 130L29 113L14 95L16 66L50 28L68 15Z',
+];
+const targets = document.createElement('div');
+targets.className = 'helium-targets';
+targets.setAttribute('aria-hidden', 'true');
+function createTargets() {
+  for (const b of bodies) {
+    const el = document.createElement('div');
+    el.style.width = b.width + 'px';
+    el.style.height = b.height + 'px';
+    el.style.transformOrigin = (b.cx - b.left) + 'px ' + (b.cy - b.top) + 'px';
+    el.style.clipPath = 'path(evenodd, "' + outlines[b.i] + '")';
+    el.dataset.letter = b.i;
+    b.target = el;
+    targets.append(el);
+  }
+  canvas.after(targets);
+}
+
+let unit = 1;
+function follow(b) {
+  const x = b.x * unit - (b.cx - b.left);
+  const y = b.y * unit - (b.cy - b.top);
+  b.target.style.transform = `translate(${x}px,${y}px) rotate(${b.angle}rad) scale(${b.scale * unit})`;
+  b.target.style.pointerEvents = b.until ? 'none' : 'auto';
+}
+
+const hint = stage.querySelector('.tap-hint');
+const glove = hint.querySelector('svg');
+const rings = glove.querySelector('.tap-rings');
+const example = bodies[11]; // Pink c
+let introStart, demoPopped = false, finished = false;
+function dismiss() {
+  if (finished) return;
+  finished = true;
+  hint.classList.add('dismissed');
+  if (drag?.demo) drag = null;
+  if (demoPopped && example.until) {
+    example.until = 0;
+    example.scale = 1;
+    example.x = example.cx;
+    example.y = example.cy;
+    example.vx = example.vy = example.angle = 0;
+    requestDraw();
+  }
+}
+
+function demonstrate(now) {
+  if (finished || reduced.matches) return;
+  introStart ??= now;
+  const ms = now - introStart;
+  const ease = (start, duration) => {
+    const p = clamp((ms - start) / duration, 0, 1);
+    return p * p * (3 - 2 * p);
+  };
+  const reach = ease(80, 460);
+  const pull = ease(560, 510);
+  if (ms >= 560 && ms < 1150) {
+    drag = { demo: true, moving: true, body: example,
+      x: example.cx - 84 * pull, y: example.cy + 55 * pull };
+  } else if (drag?.demo) drag = null;
+
+  // Follow the actual spring during the pull. Lift the fingertip before tapping twice.
+  const lift = ease(1150, 210) - ease(1530, 180);
+  const tap = Math.max(0, 1 - Math.min(Math.abs(ms-1810), Math.abs(ms-2080)) / 105);
+  const retreat = ease(2090, 380);
+  glove.style.opacity = 1 - retreat;
+  const x = example.x - 63 + 55 * (1 - reach + lift + retreat);
+  const y = example.y + 8 + 98 * (1 - reach) + 64 * retreat + 80 * lift - 25 * tap;
+  glove.style.transform = `translate(${x * unit}px,${y * unit}px) translate(-38.24%,-21.25%) rotate(-12deg) scale(${1 - .13 * tap})`;
+  const wave = (ms - (ms >= 2080 ? 2080 : 1810)) / 255;
+  rings.style.opacity = wave >= 0 && wave <= 1 ? 1 - wave : 0;
+  rings.style.transform = 'scale(' + (0.65 + clamp(wave, 0, 1) * 1.6) + ')';
+  if (!demoPopped && ms >= 2080) {
+    demoPopped = true;
+    pop(example);
+  }
+  if (demoPopped && !example.until) dismiss();
+}
 
 function requestDraw() {
   if (visible && !document.hidden && !frame) frame = requestAnimationFrame(draw);
@@ -95,7 +200,7 @@ function burst(b, confetti = false) {
 }
 function pop(b) {
   if (!b || b.until || celebration) return;
-  if (drag?.body === b) drag = null;
+  if (drag?.body === b) release({pointerId:drag.id});
   b.until = performance.now() + 3000;
   b.scale = 0;
   burst(b);
@@ -168,6 +273,7 @@ function draw(now) {
   if (!visible || document.hidden) return;
   const dt = clamp((now - last) / 1000, 0, 0.04);
   last = now;
+  demonstrate(now);
   let next = Infinity;
   for (const b of bodies) {
     if (!b.until) continue;
@@ -198,6 +304,7 @@ function draw(now) {
   ctx.drawImage(images.at(-1), 0, 580);
   let curves = '';
   function paint(b) {
+    follow(b);
     if (!b.scale) return;
     const x = b.x - Math.sin(b.angle) * b.ry * b.scale,
       y = b.y + b.ry * b.scale * 0.91;
@@ -260,26 +367,14 @@ function point(e) {
     y: ((e.clientY - rect.top) * H) / rect.height,
   };
 }
-function hit({ x, y }) {
-  let best,
-    score = 1.35;
-  for (const b of bodies) {
-    if (b.until) continue;
-    const d = ((b.x - x) / b.rx) ** 2 + ((b.y - y) / b.ry) ** 2;
-    if (d < score) {
-      best = b;
-      score = d;
-    }
-  }
-  return best;
-}
 function down(e) {
   if (drag || e.button !== 0) return;
   const p = point(e),
-    body = hit(p);
+    body = bodies[e.target.dataset.letter];
   if (!body) return;
   selected = body.i;
-  canvas.setPointerCapture(e.pointerId);
+  body.target.setPointerCapture(e.pointerId);
+  body.target.style.zIndex = '1';
   drag = {
     body,
     id: e.pointerId,
@@ -293,10 +388,11 @@ function down(e) {
   requestDraw();
 }
 function move(e) {
+  if (e.pointerType === "mouse" && (e.movementX || e.movementY)) dismiss();
   const p = point(e);
   if (!drag) {
     if (e.pointerType === 'mouse' && !reduced.matches) {
-      const b = hit(p);
+      const b = bodies[e.target.dataset.letter];
       if (b) {
         effects.push();
         b.vx += clamp(e.movementX * 2, -40, 40);
@@ -331,6 +427,8 @@ function release(e) {
   const { body, moving, start } = drag,
     now = performance.now();
   drag = null;
+  body.target.style.zIndex = '';
+  if (body.target.hasPointerCapture(e.pointerId)) body.target.releasePointerCapture(e.pointerId);
   if (e.type === 'pointerup' && !moving && now - start < 400) {
     if (lastTap?.body === body && now - lastTap.time < 380) {
       lastTap = null;
@@ -340,6 +438,7 @@ function release(e) {
   if (reduced.matches) resetMotion();
 }
 function resize() {
+  unit = canvas.getBoundingClientRect().width / W;
   const width = Math.min(W, Math.ceil(canvas.clientWidth * Math.max(2, devicePixelRatio)));
   if (!width) return;
   canvas.width = width;
@@ -350,20 +449,15 @@ function resize() {
 }
 function start() {
   if (!ctx) return;
-  canvas.addEventListener('pointerdown', down);
-  canvas.addEventListener('pointermove', move);
+  createTargets();
+  targets.addEventListener('pointerdown', down);
+  targets.addEventListener('pointermove', move);
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
-    canvas.addEventListener(type, release);
-  // A normal vertical swipe belongs to the page. Hold first for free dragging.
-  canvas.addEventListener(
-    'touchmove',
-    (e) => {
-      if (e.cancelable && drag && e.touches.length === 1 && performance.now() - drag.start > 220)
-        e.preventDefault();
-    },
-    { passive: false },
-  );
-  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    targets.addEventListener(type, release);
+  targets.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('blur', () => {
+    if (drag && !drag.demo) release({pointerId:drag.id});
+  });
   canvas.addEventListener('focus', requestDraw);
   canvas.addEventListener('blur', requestDraw);
   canvas.addEventListener('keydown', (e) => {
@@ -387,12 +481,11 @@ function start() {
   });
   reduced.addEventListener('change', resetMotion);
   document.addEventListener('visibilitychange', requestDraw);
-  const hint = stage.querySelector('.tap-hint');
-  const dismiss = () => hint.classList.add('dismissed');
-  stage.addEventListener('pointerdown', dismiss, { once: true, capture: true });
-  stage.addEventListener('keydown', dismiss, { once: true, capture: true });
-  stage.addEventListener('click', dismiss, { once: true });
-  setTimeout(dismiss, reduced.matches ? 6000 : 5550);
+  document.addEventListener('pointerdown', dismiss, { once: true, capture: true });
+  document.addEventListener('keydown', dismiss, { once: true, capture: true });
+  window.addEventListener('scroll', dismiss, {once:true, passive:true});
+  reduced.addEventListener('change', dismiss, {once:true});
+  if (reduced.matches) setTimeout(dismiss, 5500);
   stage.hidden = false;
   visible = true;
   resize();
@@ -400,7 +493,7 @@ function start() {
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (!visible) effects.silence();
+    if (!visible) { dismiss(); effects.silence(); }
     requestDraw();
   }).observe(root);
 }
