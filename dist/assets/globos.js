@@ -65,7 +65,6 @@ const images = Array.from({ length: pieces.length + 1 }, (_, i) => {
 const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
 const effects = balloonAudio(sound, stage);
 let drag,
-  lastTap,
   celebration = false,
   selected = 0;
 let visible = false,
@@ -161,18 +160,18 @@ function demonstrate(now) {
       x: example.cx - 84 * pull, y: example.cy + 55 * pull };
   } else if (drag?.demo) drag = null;
 
-  // Follow the actual spring during the pull. Lift the fingertip before tapping twice.
+  // Follow the actual spring during the pull. Lift the fingertip before tapping.
   const lift = ease(1150, 210) - ease(1530, 180);
-  const tap = Math.max(0, 1 - Math.min(Math.abs(ms-1810), Math.abs(ms-2080)) / 105);
-  const retreat = ease(2090, 380);
+  const tap = Math.max(0, 1 - Math.abs(ms - 1810) / 105);
+  const retreat = ease(1820, 380);
   glove.style.opacity = 1 - retreat;
   const x = example.x - 63 + 55 * (1 - reach + lift + retreat);
   const y = example.y + 8 + 98 * (1 - reach) + 64 * retreat + 80 * lift - 25 * tap;
   glove.style.transform = `translate(${x * unit}px,${y * unit}px) translate(-38.24%,-21.25%) rotate(-12deg) scale(${1 - .13 * tap})`;
-  const wave = (ms - (ms >= 2080 ? 2080 : 1810)) / 255;
+  const wave = (ms - 1810) / 255;
   rings.style.opacity = wave >= 0 && wave <= 1 ? 1 - wave : 0;
   rings.style.transform = 'scale(' + (0.65 + clamp(wave, 0, 1) * 1.6) + ')';
-  if (!demoPopped && ms >= 2080) {
+  if (!demoPopped && ms >= 1810) {
     demoPopped = true;
     pop(example);
   }
@@ -429,12 +428,7 @@ function release(e) {
   drag = null;
   body.target.style.zIndex = '';
   if (body.target.hasPointerCapture(e.pointerId)) body.target.releasePointerCapture(e.pointerId);
-  if (e.type === 'pointerup' && !moving && now - start < 400) {
-    if (lastTap?.body === body && now - lastTap.time < 380) {
-      lastTap = null;
-      pop(body);
-    } else lastTap = { body, time: now };
-  } else lastTap = null;
+  if (e.type === 'pointerup' && !moving && now - start < 400) pop(body);
   if (reduced.matches) resetMotion();
 }
 function resize() {
